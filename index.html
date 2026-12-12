@@ -724,6 +724,47 @@ with psycopg.connect("postgresql://...") as conn:   # string de ligação do Sup
     ).fetchall()
     print(rows)</code></pre>
 <p class="hint">Instala também <code>numpy</code>. No Supabase, a extensão ativa-se no painel (Database → Extensions) ou com o SQL acima. Para multi-cliente, junta uma coluna <code>tenant_id</code> e políticas RLS: já conheces RLS do Supabase e aqui é ainda mais importante, porque um erro mostra documentos de outro cliente ao modelo.</p>
+<div class="deepwrap">
+<h2>Aprofundar: a intuição dos embeddings</h2>
+<p>A pesquisa tradicional por palavras-chave encontra documentos que contêm as mesmas palavras que a pergunta. Funciona bem para códigos e nomes, mas falha quando o utilizador usa outras palavras: "o carro foi roubado" e "furto de viatura" quase não partilham termos e significam o mesmo. Os <strong>embeddings</strong> resolvem isto ao representar o <em>significado</em> de um texto como um ponto num espaço de muitas dimensões (por exemplo 1 536). Textos com significados próximos ficam em pontos próximos; textos sem relação ficam longe. Pesquisar passa a ser "encontrar os pontos mais perto da pergunta".</p>
+<p>Uma analogia útil: imagina um mapa onde cada documento é uma cidade. Num mapa normal só tens duas dimensões (latitude e longitude). Num espaço de embeddings tens centenas ou milhares, e cada dimensão captura, de forma não interpretável individualmente, um aspeto do significado: tema, tom, entidade, língua. O modelo de embeddings aprendeu estas posições a partir de enormes quantidades de pares de textos relacionados, de forma que perguntas fiquem perto das respostas e paráfrases perto umas das outras.</p>
+
+<h2>Passo a passo: medir distância</h2>
+<p>Dados dois vetores, há três medidas comuns. A <strong>distância de cosseno</strong> olha para o ângulo entre os vetores e ignora o comprimento: é a escolha habitual para texto. A <strong>distância euclidiana (L2)</strong> mede a distância "em linha reta". O <strong>produto interno</strong> combina ângulo e comprimento. Quando os vetores estão normalizados (comprimento 1, como acontece com os embeddings da OpenAI), as três dão a mesma ordenação, e o produto interno é o mais rápido de calcular. No pgvector, os operadores são <code>&lt;=&gt;</code> (cosseno), <code>&lt;-&gt;</code> (L2) e <code>&lt;#&gt;</code> (produto interno negativo, para ordenar de forma ascendente).</p>
+<p>Exemplo trabalhado com 3 dimensões, para ganhar intuição: pergunta q = (0,8; 0,6; 0), documento A = (0,7; 0,7; 0,1), documento B = (0; 0,2; 0,98). O produto interno q·A = 0,56 + 0,42 + 0 = 0,98, quase 1, logo muito parecidos. q·B = 0 + 0,12 + 0 = 0,12, pouco parecidos. Com 1 536 dimensões o cálculo é o mesmo, só com mais termos.</p>
+
+<h2>Porque precisamos de índices aproximados (ANN)</h2>
+<p>Comparar a pergunta com todos os vetores (pesquisa exata) é simples e perfeito, mas com 5 milhões de chunks e 1 536 dimensões são milhares de milhões de multiplicações por pergunta. Os índices <strong>ANN</strong> (approximate nearest neighbour) aceitam perder uma pequena percentagem de resultados ideais para ganhar ordens de grandeza em velocidade. A métrica para medir essa perda é o <strong>recall</strong>: de 10 vizinhos verdadeiros, quantos o índice devolveu.</p>
+<h3>HNSW explicado como um sistema de autoestradas</h3>
+<p>O HNSW (Hierarchical Navigable Small World) constrói um grafo em camadas. Na camada de cima há poucos nós, ligados por "autoestradas" longas; nas camadas de baixo há cada vez mais nós, com ligações locais. Para pesquisar, entras pela camada de cima, saltas para o nó mais perto da pergunta, desces de camada e repetes, até chegares à camada de baixo, onde fazes uma pesquisa local cuidadosa. É como ir de Lisboa a uma rua no Porto: autoestrada, depois estrada nacional, depois ruas.</p>
+<p>Os parâmetros no pgvector: <code>m</code> (ligações por nó, 16 por omissão) e <code>ef_construction</code> (tamanho da lista de candidatos ao construir, 64 por omissão) definem a qualidade do grafo; valores maiores dão mais recall e índices mais lentos de construir e maiores em memória. Na pesquisa, <code>hnsw.ef_search</code> (40 por omissão) é o tamanho da lista de candidatos: subir para 100 ou 200 melhora o recall à custa de latência. Podes ajustá-lo por transação com <code>SET LOCAL</code>.</p>
+<h3>IVFFlat</h3>
+<p>A alternativa clássica agrupa os vetores em listas (clusters) e, na pesquisa, só visita as listas mais próximas (<code>probes</code>). Constrói mais depressa e usa menos memória, mas precisa de dados antes de criar o índice e costuma ter pior relação velocidade/recall. Para a maioria dos projetos, HNSW é a escolha por omissão.</p>
+<table><tr><th>Opção</th><th>Vantagens</th><th>Desvantagens</th><th>Quando</th></tr>
+<tr><td>Sem índice (exata)</td><td>Recall perfeito, simples</td><td>Lenta com muitos dados</td><td>Até dezenas de milhares de vetores</td></tr>
+<tr><td>HNSW</td><td>Ótimo recall e latência, aceita inserções</td><td>Mais memória, construção lenta</td><td>Opção por omissão</td></tr>
+<tr><td>IVFFlat</td><td>Construção rápida, menos memória</td><td>Precisa de dados prévios, recall menor</td><td>Volumes grandes com memória limitada</td></tr>
+<tr><td>halfvec / quantização</td><td>Metade da memória ou menos</td><td>Pequena perda de precisão</td><td>Milhões de vetores</td></tr></table>
+
+<h2>Filtros e multi-cliente</h2>
+<p>Em produção quase nunca pesquisas "em tudo": filtras por cliente (tenant), idioma, produto ou permissões. Com índices aproximados, um filtro aplicado depois do índice pode deixar-te com poucos resultados (o índice devolveu 40 candidatos, 38 eram de outro cliente). As versões recentes do pgvector têm <em>iterative index scans</em>, que continuam a procurar até haver resultados suficientes depois do filtro. Para isolamento forte, combina uma coluna <code>tenant_id</code>, políticas RLS e, se o volume justificar, índices parciais ou partições por cliente.</p>
+
+<h2>Escolher o modelo de embeddings</h2>
+<p>Critérios: qualidade na tua língua e domínio (testa com perguntas reais em português), dimensão (mais dimensões, mais memória), custo por milhão de tokens, limite de tokens por texto e onde corre (API ou local, por causa de residência de dados). Regra crucial: a pergunta e os documentos têm de usar o <strong>mesmo modelo</strong>. Mudar de modelo implica recalcular todos os vetores, por isso guarda sempre o nome do modelo junto de cada vetor.</p>
+
+<div class="box scenario"><h3>Cenário de cliente: banca</h3><p>Um banco tem 12 000 páginas de normativos internos e os colaboradores perdem tempo a procurar regras. A pesquisa atual, por palavras-chave, falha quando se pergunta "posso abrir conta a um menor emancipado?" porque o normativo diz "capacidade jurídica de menores". Num piloto com pgvector no Postgres que o banco já opera, os embeddings encontram o normativo certo no top 3 em 84% das 60 perguntas de teste, contra 52% da pesquisa antiga. Com pesquisa híbrida (lição 2.2) sobe para 91%, porque as perguntas com códigos de normativo voltam a funcionar. A equipa de infraestrutura fica tranquila porque não há base de dados nova para operar.</p></div>
+<div class="box resumo"><h3>Resumo</h3><ul>
+<li>Embeddings representam significado como vetores; pesquisa semântica é procurar vizinhos próximos.</li>
+<li>Para texto, usa distância de cosseno (ou produto interno com vetores normalizados).</li>
+<li>HNSW é o índice por omissão: m e ef_construction na construção, ef_search na pesquisa.</li>
+<li>Filtros e isolamento por cliente são requisitos de desenho, não detalhes.</li>
+<li>Mesmo modelo para perguntas e documentos; mudar de modelo obriga a recalcular.</li></ul></div>
+<div class="box deep"><h3>Para ires mais fundo</h3>
+<p><strong>Assimetria pergunta-documento.</strong> Perguntas são curtas e documentos longos. Alguns modelos pedem prefixos diferentes para cada um ou têm modos distintos. Lê a documentação do modelo que escolheres.</p>
+<p><strong>Redução de dimensões.</strong> Alguns modelos permitem pedir menos dimensões (por exemplo 512 em vez de 1 536) com perda pequena de qualidade. Isto reduz memória e acelera a pesquisa; mede o impacto no teu conjunto de teste.</p>
+<p><strong>Quando o vetor não chega.</strong> Embeddings capturam semelhança, não lógica. "Apólices que NÃO cobrem inundação" fica perto de "apólices que cobrem inundação". Negações, datas e números exatos pedem filtros estruturados ou pesquisa por texto.</p>
+<p><strong>Custos de armazenamento.</strong> Um vetor de 1 536 floats de 4 bytes ocupa cerca de 6 KB. Um milhão de chunks são perto de 6 GB só em vetores, mais o índice HNSW. Com halfvec, metade.</p></div>
+</div>
 <div class="box client"><h3>Explica a um cliente</h3><ul>
 <li>"Transformamos cada parágrafo dos vossos documentos numa 'impressão digital de significado' e encontramos os mais relevantes para cada pergunta, mesmo com palavras diferentes."</li>
 <li>"Pode ficar na vossa base de dados Postgres atual; não é obrigatório comprar uma base vetorial nova."</li></ul></div>
@@ -736,6 +777,8 @@ with psycopg.connect("postgresql://...") as conn:   # string de ligação do Sup
 <div class="q" id="q21a" data-a="1"><p class="qq">O que mede o operador &lt;=&gt; no pgvector?</p><div class="opts"><button>Distância euclidiana</button><button>Distância de cosseno</button><button>Igualdade exata</button></div><p class="why">&lt;-&gt; é L2, &lt;#&gt; é produto interno negativo, &lt;=&gt; é cosseno.</p></div>
 <div class="q" id="q21b" data-a="0"><p class="qq">Mudaste de modelo de embeddings. O que fazes aos vetores antigos?</p><div class="opts"><button>Recalculas todos com o novo modelo</button><button>Mantêns; são compatíveis</button><button>Normalizas os antigos</button></div><p class="why">Vetores de modelos diferentes vivem em espaços diferentes.</p></div>
 <div class="q" id="q21c" data-a="2"><p class="qq">Para que serve o índice HNSW?</p><div class="opts"><button>Para comprimir texto</button><button>Para garantir resultados exatos</button><button>Para pesquisa aproximada rápida de vizinhos próximos em muitos vetores</button></div><p class="why">Troca uma pequena perda de precisão por grande ganho de velocidade.</p></div>
+<div class="q" id="q21d" data-a="1"><p class="qq">Subiste hnsw.ef_search de 40 para 200. O que esperas?</p><div class="opts"><button>Menos recall e mais velocidade</button><button>Mais recall e mais latência</button><button>O índice tem de ser reconstruído</button></div><p class="why">ef_search é o tamanho da lista de candidatos na pesquisa.</p></div>
+<div class="q" id="q21e" data-a="0"><p class="qq">Porque é que "apólices que NÃO cobrem inundação" é um problema para pesquisa só vetorial?</p><div class="opts"><button>Embeddings capturam semelhança de tema, não lógica como negações</button><button>Porque a frase é demasiado longa</button><button>Porque o pgvector não suporta português</button></div><p class="why">Negações, datas e números pedem filtros ou pesquisa por texto.</p></div>
 </div>
 <div class="ex"><h3>Exercício prático</h3><p>Num projeto Supabase de teste, cria a tabela <code>chunks</code>, carrega 50 parágrafos de documentos públicos (por exemplo FAQs de um serviço) e faz 10 perguntas. Regista em quantas o chunk certo aparece no top 3.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, pede ao assistente para criar a tabela <code>chunks</code> com pgvector (ou num Postgres com pgvector), carregar 50 parágrafos públicos, gerar embeddings, fazer as 10 perguntas e dizer em quantas o chunk certo aparece no top 3. Se não houver Supabase, um Postgres local no computador do assistente serve.</p><p><strong>💻 No computador:</strong> no SQL Editor do Supabase de teste corre o SQL da lição; corre o script de embeddings e pesquisa no teu computador e regista os resultados.</p></div><label class="chk"><input type="checkbox" data-key="ex-l2-1"> Feito</label></div>
 </article>
@@ -810,6 +853,56 @@ def responder(pergunta: str, chunks: list[dict]) -&gt; RespostaRAG:
     return RespostaRAG.model_validate(data)</code></pre>
 <h3>Melhorias por ordem de retorno</h3>
 <ol><li>Melhor chunking e metadados.</li><li>Pesquisa híbrida.</li><li>Reranking dos top 20 com um modelo de reranking (Cohere, o semantic ranker do Azure AI Search ou um LLM barato).</li><li>Reescrita da pergunta (expandir siglas, juntar histórico da conversa).</li><li>Só depois: modelos maiores ou fine-tuning.</li></ol>
+<div class="deepwrap">
+<h2>Aprofundar: porque é que RAG existe</h2>
+<p>RAG (retrieval-augmented generation) responde a um problema simples: o modelo não conhece os documentos do cliente e não podemos (nem queremos) treiná-lo com eles a cada alteração. Em vez disso, a cada pergunta, <strong>procuramos</strong> os trechos relevantes e <strong>damos-lhos</strong> no contexto, pedindo uma resposta baseada neles e com citações. A vantagem face a fine-tuning é enorme para conhecimento: atualizar um documento é reindexá-lo, as permissões aplicam-se na pesquisa e cada resposta é verificável pela fonte.</p>
+<p>A intuição mais útil: <strong>a qualidade de um RAG é limitada pela pesquisa</strong>. Se o trecho certo não chega ao contexto, nenhum modelo responde bem. Por isso, quando uma resposta está errada, a primeira pergunta é sempre "o chunk certo estava nos resultados?". Se não estava, o problema é de ingestão, chunking ou pesquisa. Se estava, é de prompt ou de modelo.</p>
+
+<h2>Passo a passo: a pipeline completa</h2>
+<ol>
+<li><strong>Ingestão.</strong> Extrair texto de PDFs, Word, páginas web e SharePoint, preservando estrutura (títulos, tabelas, listas). PDFs digitalizados precisam de OCR; tabelas mal extraídas são uma fonte comum de erros.</li>
+<li><strong>Chunking.</strong> Partir em pedaços que façam sentido sozinhos.</li>
+<li><strong>Enriquecimento.</strong> Juntar metadados (documento, secção, data, produto, permissões) e, opcionalmente, um prefixo de contexto ("Este trecho é da secção 4.2 das Condições Gerais do Seguro Auto").</li>
+<li><strong>Indexação.</strong> Embeddings mais índice de texto (tsvector ou BM25).</li>
+<li><strong>Pesquisa.</strong> Híbrida, com filtros por permissões.</li>
+<li><strong>Reranking.</strong> Reordenar os 20 a 50 candidatos com um modelo mais preciso e ficar com 5 a 8.</li>
+<li><strong>Geração.</strong> Prompt com os trechos delimitados, regras de citação e resposta "não sei".</li>
+<li><strong>Avaliação.</strong> Medir pesquisa e resposta separadamente.</li></ol>
+
+<h2>Estratégias de chunking e trade-offs</h2>
+<table><tr><th>Estratégia</th><th>Como funciona</th><th>Vantagem</th><th>Risco</th></tr>
+<tr><td>Tamanho fixo</td><td>N tokens com sobreposição</td><td>Simples, previsível</td><td>Corta frases e tabelas a meio</td></tr>
+<tr><td>Recursiva por separadores</td><td>Tenta parágrafos, depois frases, depois tamanho</td><td>Bom padrão genérico</td><td>Ignora a estrutura semântica do documento</td></tr>
+<tr><td>Por estrutura</td><td>Títulos e secções do documento</td><td>Chunks com sentido próprio</td><td>Secções muito longas ou muito curtas</td></tr>
+<tr><td>Semântica</td><td>Corta onde o tema muda (por embeddings)</td><td>Coerência temática</td><td>Mais lenta e menos previsível</td></tr>
+<tr><td>Pai-filho</td><td>Pesquisa em chunks pequenos, devolve a secção maior</td><td>Precisão na pesquisa e contexto na resposta</td><td>Mais tokens no contexto</td></tr></table>
+<p>Chunks pequenos (100 a 200 tokens) dão pesquisa mais precisa mas pouco contexto; grandes (1 000 ou mais) trazem contexto mas diluem o significado do vetor e gastam tokens. Começa por estrutura com 300 a 800 tokens e ajusta com evals.</p>
+
+<h2>Pesquisa híbrida e RRF com números</h2>
+<p>A pesquisa vetorial é boa em paráfrases; a pesquisa por texto é boa em termos exatos (códigos, nomes, siglas). A híbrida corre as duas e funde os resultados. O <strong>Reciprocal Rank Fusion</strong> usa só as posições: para cada documento, soma 1 / (k + posição) em cada lista, com k tipicamente 60. Exemplo: o documento X está em 1.º no vetorial e 5.º no texto: 1/61 + 1/65 = 0,0164 + 0,0154 = 0,0318. O documento Y está em 2.º no vetorial e não aparece no texto: 1/62 = 0,0161. X fica à frente porque as duas pesquisas concordam. O RRF não precisa de normalizar pontuações de escalas diferentes, e é por isso que é tão usado.</p>
+
+<h2>Reranking</h2>
+<p>A pesquisa por embeddings compara vetores calculados separadamente para pergunta e documento (bi-encoder): rápido, mas grosseiro. Um <strong>reranker</strong> (cross-encoder) lê a pergunta e cada candidato <em>juntos</em> e dá uma pontuação de relevância muito mais precisa, mas é lento demais para milhões de documentos. Daí o padrão em duas fases: recuperar 30 a 50 candidatos com pesquisa híbrida e reordenar com o reranker. Na Azure, o semantic ranker faz este papel; há também rerankers por API e modelos open-source.</p>
+
+<h2>Geração com citações</h2>
+<p>No prompt, cada trecho entra com um identificador (<code>[doc:cg-auto#4.2]</code>), e a regra é citar o identificador em cada afirmação. Pede uma resposta estruturada com <code>resposta</code>, <code>fontes</code> e <code>tem_informacao</code>. No backend, verifica que as fontes citadas existem entre os trechos enviados: uma citação inventada é sinal claro de problema.</p>
+
+<h2>Avaliar um RAG</h2>
+<p>Pesquisa: <strong>recall@k</strong> (o chunk certo está nos k primeiros?) e <strong>MRR</strong> (em que posição aparece?). Resposta: correção face à resposta esperada, <strong>fidelidade</strong> (tudo o que diz está nos trechos?) e tratamento de perguntas sem resposta. Com 50 a 100 perguntas reais anotadas já consegues comparar estratégias de chunking, pesquisa e modelos com confiança.</p>
+
+<div class="box scenario"><h3>Cenário de cliente: seguros</h3><p>Uma seguradora lança um assistente para mediadores sobre 40 produtos. As primeiras métricas: recall@5 de 71%. A análise de erros mostra três causas: tabelas de franquias partidas pelo chunking por tamanho, perguntas com códigos de produto que a pesquisa vetorial ignora e versões antigas das condições ainda indexadas. As correções são, por ordem: chunking por secção que mantém tabelas inteiras, pesquisa híbrida e um filtro por versão em vigor. O recall@5 sobe para 93% e as respostas corretas de 68% para 89%, sem mudar de modelo. Esta história (o problema estava nos dados e na pesquisa, não no LLM) é das mais comuns em projetos reais.</p></div>
+<div class="box resumo"><h3>Resumo</h3><ul>
+<li>A qualidade do RAG é limitada pela pesquisa: diagnostica primeiro se o chunk certo foi recuperado.</li>
+<li>Chunking por estrutura de 300 a 800 tokens é um bom ponto de partida; tabelas inteiras.</li>
+<li>Híbrida com RRF junta paráfrases e termos exatos; reranking afina o top.</li>
+<li>Cita fontes e verifica as citações no backend.</li>
+<li>Mede pesquisa (recall@k, MRR) e resposta (correção, fidelidade) em separado.</li></ul></div>
+<div class="box deep"><h3>Para ires mais fundo</h3>
+<p><strong>Reescrita da pergunta.</strong> Em conversas, "e para motas?" não tem sentido sozinha. Uma chamada barata reescreve-a como "a cobertura de vidros aplica-se a seguros de motociclos?" antes da pesquisa.</p>
+<p><strong>Contextual retrieval.</strong> Acrescentar a cada chunk, na indexação, uma frase gerada por um modelo que situa o trecho no documento melhora a pesquisa de chunks ambíguos ("o prazo é de 30 dias" de quê?). Custa uma chamada por chunk na ingestão, mitigada com prompt caching.</p>
+<p><strong>GraphRAG e alternativas.</strong> Para perguntas globais ("quais os temas recorrentes nas reclamações?"), RAG por trechos falha porque a resposta não está em nenhum trecho. Abordagens com grafos de entidades ou sumarização hierárquica ajudam, com mais complexidade.</p>
+<p><strong>Contexto longo vs RAG.</strong> Com janelas de centenas de milhares de tokens, para poucos documentos pequenos pode ser mais simples enviar tudo. Para muitos documentos, permissões por utilizador e custo controlado, RAG continua a ser a resposta.</p></div>
+</div>
 <div class="box client"><h3>Explica a um cliente</h3><ul>
 <li>"Cada resposta indica o documento de onde veio, para que a equipa possa confirmar."</li>
 <li>"Se a informação não estiver nos documentos, o assistente diz que não sabe em vez de inventar."</li>
@@ -823,6 +916,8 @@ def responder(pergunta: str, chunks: list[dict]) -&gt; RespostaRAG:
 <div class="q" id="q22a" data-a="2"><p class="qq">Um utilizador pesquisa "apólice AX-3391" e o RAG falha. A causa mais provável?</p><div class="opts"><button>O modelo é pequeno</button><button>Falta de reranking</button><button>Pesquisa só vetorial, fraca em códigos exatos; falta a componente de texto</button></div><p class="why">Termos exatos são o ponto forte da pesquisa de texto, por isso se usa híbrida.</p></div>
 <div class="q" id="q22b" data-a="0"><p class="qq">Qual é a primeira coisa a diagnosticar quando uma resposta RAG está errada?</p><div class="opts"><button>Se o chunk certo estava nos resultados da pesquisa</button><button>A temperatura</button><button>O tamanho da janela de contexto</button></div><p class="why">Separar retrieval de geração diz-te onde atuar.</p></div>
 <div class="q" id="q22c" data-a="1"><p class="qq">O que faz o RRF?</p><div class="opts"><button>Calcula embeddings melhores</button><button>Combina listas ordenadas de pesquisas diferentes somando 1/(k + posição)</button><button>Remove documentos duplicados</button></div><p class="why">É uma fusão simples por posições, sem calibrar scores.</p></div>
+<div class="q" id="q22d" data-a="2"><p class="qq">Com RRF (k=60), um documento em 1.º no vetorial e 5.º no texto, contra outro só em 2.º no vetorial. Quem fica à frente?</p><div class="opts"><button>O segundo, porque está só numa lista</button><button>Empatam</button><button>O primeiro, porque soma contribuições das duas listas</button></div><p class="why">1/61 + 1/65 ≈ 0,032 contra 1/62 ≈ 0,016.</p></div>
+<div class="q" id="q22e" data-a="0"><p class="qq">Porque usar um reranker só sobre 30 a 50 candidatos e não sobre todo o índice?</p><div class="opts"><button>Porque lê pergunta e documento juntos: é preciso mas lento</button><button>Porque só aceita 50 documentos por licença</button><button>Porque piora o recall</button></div><p class="why">Cross-encoders são precisos e caros; daí as duas fases.</p></div>
 </div>
 <div class="ex"><h3>Exercício prático</h3><p>Implementa o pipeline completo sobre os 50 parágrafos da lição anterior: chunking com título, pesquisa híbrida RRF e resposta com fontes. Compara só vetorial vs híbrida nas mesmas 10 perguntas.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, pede ao assistente para implementar o pipeline completo, correr as 10 perguntas nas duas variantes (só vetorial e híbrida) e mostrar a comparação.</p><p><strong>💻 No computador:</strong> junta chunking, pesquisa híbrida e resposta num script, corre as duas variantes e compara.</p></div><label class="chk"><input type="checkbox" data-key="ex-l2-2"> Feito</label></div>
 </article>
@@ -905,6 +1000,52 @@ final class ChatModel: ObservableObject {
     }
 }</code></pre>
 <p>Nunca metas a chave da API do modelo na app: a app fala com o teu backend, que guarda as chaves e aplica autenticação, limites e logs. É a mesma regra que já segues com Firebase e Supabase para segredos de servidor.</p>
+<div class="deepwrap">
+<h2>Aprofundar: porque um serviço gerido de pesquisa</h2>
+<p>Na lição anterior construíste um RAG sobre Postgres. Em muitas empresas, porém, os documentos vivem em SharePoint, Blob Storage ou bases de dados espalhadas, a equipa de infraestrutura prefere serviços geridos e a segurança exige que cada utilizador só veja o que pode ver. O Azure AI Search existe para este cenário: junta ingestão automática, índices de texto e vetoriais, pesquisa híbrida, reranking semântico e filtros de segurança num serviço gerido. Não é "melhor" do que pgvector em absoluto: troca controlo e custo variável por velocidade de entrega e funcionalidades prontas.</p>
+
+<h2>Passo a passo: como funciona o Azure AI Search</h2>
+<ol>
+<li><strong>Índice.</strong> Defines campos e tipos: texto pesquisável, filtráveis (produto, data, grupos com acesso), e um campo vetorial com a dimensão e o algoritmo (HNSW ou pesquisa exata).</li>
+<li><strong>Ingestão.</strong> Ou envias documentos pela API (push), ou configuras um <strong>indexer</strong> que lê periodicamente de uma fonte (Blob, SharePoint, SQL, Cosmos DB) e aplica um <strong>skillset</strong>: extração de texto, OCR, chunking e geração de embeddings (vetorização integrada), sem código teu.</li>
+<li><strong>Pesquisa.</strong> Uma query pode combinar texto (BM25), vetor e filtros; quando há as duas componentes, os resultados são fundidos com RRF.</li>
+<li><strong>Semantic ranker.</strong> Reordena os melhores resultados com um modelo de linguagem da Microsoft e pode devolver legendas e respostas extraídas.</li>
+<li><strong>Segurança.</strong> Filtros por grupos (o padrão clássico de "security trimming": guardas os grupos com acesso em cada documento e filtras pela identidade do utilizador) e, nas versões recentes, suporte a herdar permissões de algumas fontes.</li></ol>
+<table><tr><th>Critério</th><th>pgvector (Postgres)</th><th>Azure AI Search</th></tr>
+<tr><td>Operação</td><td>A tua base de dados</td><td>Serviço gerido</td></tr>
+<tr><td>Ingestão de SharePoint/Blob</td><td>Código teu</td><td>Indexers e skillsets prontos</td></tr>
+<tr><td>Híbrida e reranking</td><td>SQL teu (RRF) mais reranker externo</td><td>Incluídos (RRF e semantic ranker)</td></tr>
+<tr><td>Custo</td><td>Incluído na base de dados existente</td><td>Custo fixo por unidade de pesquisa, mais semantic ranker</td></tr>
+<tr><td>Transações com dados da app</td><td>Sim, mesma base de dados</td><td>Não, sistema separado</td></tr>
+<tr><td>Melhor quando</td><td>Dados já em Postgres, volume moderado</td><td>Cliente Azure, muitos documentos de várias fontes</td></tr></table>
+
+<h2>Streaming: o que acontece na rede</h2>
+<p>Num chat, a resposta pode demorar 5 a 10 segundos a ficar completa. Se a app só mostra no fim, o utilizador acha que bloqueou. Com streaming, o texto aparece à medida que é gerado e a espera percebida cai para o <strong>tempo até ao primeiro token</strong>, normalmente abaixo de 1 a 2 segundos.</p>
+<p>O formato mais comum é <strong>Server-Sent Events (SSE)</strong>: uma resposta HTTP com <code>Content-Type: text/event-stream</code> que fica aberta e onde o servidor escreve linhas <code>data: ...</code> separadas por uma linha em branco. É unidirecional (servidor para cliente), passa por proxies HTTP normais e é muito mais simples do que WebSockets. Os próprios fornecedores de modelos usam SSE: a Anthropic envia eventos como <code>message_start</code>, <code>content_block_delta</code> (com pedaços de texto) e <code>message_stop</code>; o SDK esconde isso atrás de <code>text_stream</code>.</p>
+<p>A arquitetura completa tem três saltos: fornecedor do modelo para o teu backend (SSE do fornecedor), backend para a app (o teu SSE) e app para o ecrã (atualizações de estado em SwiftUI). O backend é obrigatório no meio: guarda a chave da API, aplica autenticação e limites, faz a pesquisa RAG e regista métricas.</p>
+<h3>Desenho do protocolo entre backend e app</h3>
+<p>Define eventos simples em JSON: <code>{"tipo": "texto", "delta": "..."}</code> para pedaços de resposta, <code>{"tipo": "fontes", "itens": [...]}</code> no fim e <code>{"tipo": "erro", "mensagem": "..."}</code> quando algo falha a meio. Enviar as fontes num evento próprio permite à app mostrá-las como cartões clicáveis sem fazer parsing de texto.</p>
+
+<h2>O cliente iOS, linha a linha</h2>
+<p>Em Swift moderno, <code>URLSession.shared.bytes(for: pedido)</code> devolve uma sequência assíncrona de bytes e <code>.lines</code> transforma-a em linhas. Num ciclo <code>for try await linha in bytes.lines</code>, ignoras linhas que não começam por <code>data: </code>, descodificas o JSON e acrescentas o delta ao texto publicado numa propriedade observada pela vista. Como corre dentro de uma <code>Task</code>, cancelar a task (o utilizador fecha o ecrã ou carrega em "parar") cancela o pedido HTTP; o backend deve detetar a desconexão e parar a chamada ao modelo para não pagar tokens que ninguém lê.</p>
+<p>Detalhes que separam uma demo de uma app: atualizar a UI no main actor; juntar deltas em lotes se chegarem muito depressa, para não redesenhar a cada token; mostrar estado de "a pensar" até ao primeiro token; tratar quebras de rede com mensagem e opção de repetir; e acessibilidade (o VoiceOver não deve ler cada fragmento).</p>
+
+<h2>Contas de latência</h2>
+<p>Exemplo realista: autenticação e pesquisa híbrida 150 ms, reranking 200 ms, tempo até ao primeiro token do modelo 700 ms, 300 tokens de saída a 60 tokens por segundo (5 s). Sem streaming, o utilizador espera cerca de 6 s. Com streaming, começa a ler aos 1,05 s. Se trocares para um modelo mais pequeno com 150 tokens por segundo, o total desce para cerca de 3 s. O que mais conta para a perceção é o primeiro número; o que conta para o custo é o segundo.</p>
+
+<div class="box scenario"><h3>Cenário de cliente: banca, app móvel</h3><p>Um banco quer um assistente na app para explicar movimentos e comissões. Toda a stack do cliente é Azure e os documentos estão em SharePoint, por isso escolhes Azure AI Search com indexer para SharePoint e semantic ranker; o modelo corre na Azure, na região da UE. A app iOS fala só com o backend do banco, autenticado com o token da sessão; o backend chama a pesquisa com filtros pelo segmento do cliente e devolve SSE. Nos testes de utilizador, a versão sem streaming tinha 34% de abandonos antes da resposta; com streaming e indicador de "a pesquisar", desceu para 9%. A equipa de segurança aprova porque nenhuma chave ou documento interno vive na app.</p></div>
+<div class="box resumo"><h3>Resumo</h3><ul>
+<li>Azure AI Search troca controlo por funcionalidades geridas: indexers, híbrida, semantic ranker, filtros de segurança.</li>
+<li>Escolhe pgvector quando os dados já estão em Postgres; AI Search quando o cliente é Azure com muitas fontes.</li>
+<li>SSE é simples e suficiente para streaming de texto; define eventos JSON próprios.</li>
+<li>A app nunca fala diretamente com o fornecedor do modelo: o backend guarda chaves e permissões.</li>
+<li>Tempo até ao primeiro token domina a perceção; cancela pedidos quando o utilizador sai.</li></ul></div>
+<div class="box deep"><h3>Para ires mais fundo</h3>
+<p><strong>Agentic retrieval.</strong> As versões recentes do Azure AI Search incluem modos em que um modelo decompõe a pergunta em várias subpesquisas e junta os resultados. Útil para perguntas compostas; mais latência e custo.</p>
+<p><strong>Unidades e custos.</strong> O Azure AI Search cobra por tier e por réplicas e partições: réplicas aumentam capacidade de queries e disponibilidade; partições aumentam armazenamento. Para produção com SLA, são precisas pelo menos duas réplicas para leitura.</p>
+<p><strong>Alternativas ao SSE.</strong> WebSockets fazem sentido quando há comunicação bidirecional contínua (voz em tempo real, colaboração). Para chat de texto, SSE é mais simples de operar e de pôr atrás de gateways.</p>
+<p><strong>Android.</strong> O mesmo protocolo funciona com OkHttp e Kotlin Flow ou com bibliotecas SSE; o backend não muda.</p></div>
+</div>
 <div class="box client"><h3>Explica a um cliente</h3><ul>
 <li>"Se já estão na Azure com documentos em SharePoint, o Azure AI Search indexa-os com pouco código e mantém a segurança da Microsoft."</li>
 <li>"A resposta aparece em tempo real na app, como num chat, o que melhora muito a perceção de velocidade."</li></ul></div>
@@ -917,6 +1058,8 @@ final class ChatModel: ObservableObject {
 <div class="q" id="q23a" data-a="1"><p class="qq">Quando escolher Azure AI Search em vez de pgvector?</p><div class="opts"><button>Sempre, porque é mais moderno</button><button>Cliente na Azure, muitos documentos em SharePoint/Blob e preferência por serviço gerido com reranking</button><button>Quando há menos de 1000 documentos</button></div><p class="why">É uma decisão de contexto, custo e operação.</p></div>
 <div class="q" id="q23b" data-a="0"><p class="qq">Onde fica a chave da API do modelo numa solução com app iOS?</p><div class="opts"><button>No backend, nunca na app</button><button>No Keychain da app</button><button>Num ficheiro de configuração da app</button></div><p class="why">Tudo o que vai na app pode ser extraído.</p></div>
 <div class="q" id="q23c" data-a="2"><p class="qq">Que formato usámos para o streaming?</p><div class="opts"><button>WebSockets</button><button>Polling a cada segundo</button><button>Server-Sent Events com linhas "data:"</button></div><p class="why">SSE é simples, funciona sobre HTTP e chega para respostas de texto.</p></div>
+<div class="q" id="q23d" data-a="1"><p class="qq">Qual a principal vantagem de SSE face a WebSockets para streaming de respostas de chat?</p><div class="opts"><button>Permite enviar áudio</button><button>É HTTP simples e unidirecional, fácil de operar atrás de proxies</button><button>É mais rápido em todos os casos</button></div><p class="why">Para texto do servidor para o cliente, SSE chega e simplifica.</p></div>
+<div class="q" id="q23e" data-a="2"><p class="qq">O utilizador fecha o ecrã a meio da resposta. O que deve acontecer?</p><div class="opts"><button>Nada, a resposta continua a ser gerada</button><button>A app guarda a resposta parcial e repete</button><button>A task é cancelada e o backend para a chamada ao modelo</button></div><p class="why">Evita pagar tokens que ninguém vai ler.</p></div>
 </div>
 <div class="ex"><h3>Exercício prático</h3><p>Liga o RAG da lição 2.2 ao endpoint de streaming e cria o ecrã SwiftUI de chat com a resposta a aparecer em tempo real e as fontes no fim. Isto fecha o Projeto 1.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, pede ao assistente para ligar o RAG ao endpoint de streaming, testar o stream com <code>curl</code> e mostrar os eventos; para o ecrã SwiftUI, pede-lhe o código e que o compile e teste no simulador se tiver um Mac, mostrando uma captura.</p><p><strong>💻 No computador:</strong> corre o backend com <code>uvicorn</code>, testa <code>/stream</code> com <code>curl -N</code> e abre a app SwiftUI no simulador do Xcode.</p></div><label class="chk"><input type="checkbox" data-key="ex-l2-3"> Feito</label></div>
 </article>
