@@ -2,6 +2,15 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
+<!--LANG-->
+<link rel="alternate" hreflang="pt" href="./">
+<link rel="alternate" hreflang="en" href="en.html">
+<script>(function(){var ME="pt",K="curso-fde-lang";try{var q=new URLSearchParams(location.search).get("lang");var st=null;try{st=localStorage.getItem(K);}catch(e){}
+if(q==="pt"||q==="en"){try{localStorage.setItem(K,q);}catch(e){}}
+var want=(q==="pt"||q==="en")?q:(st==="pt"||st==="en")?st:(ME==="en"?"en":(((navigator.languages&&navigator.languages[0])||navigator.language||"pt").toLowerCase().indexOf("pt")===0?"pt":"en"));
+if(want!==ME){location.replace((want==="en"?"en.html":"./")+location.hash);return;}
+if(q&&history.replaceState){history.replaceState(null,"",location.pathname+location.hash);}}catch(e){}})();</script>
+<!--/LANG-->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Curso: de developer/tech lead a AI Forward Deployed / AI tech lead</title>
@@ -140,6 +149,7 @@ svg.fg .zone{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 4
 .figzoom svg.fg{width:max(100%,640px);max-width:1200px;margin:0 auto}
 .figzoom .figclose{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;z-index:201}
 .figzoom p{color:var(--muted);font-size:14px;max-width:640px;margin:12px auto}
+.langsw{display:inline-flex;border:1px solid var(--border);border-radius:10px;overflow:hidden}.langsw a{font-size:14px;padding:7px 10px;text-decoration:none;color:var(--text);background:var(--panel);line-height:1.4}.langsw a+a{border-left:1px solid var(--border)}.langsw a.on{background:var(--accent);color:#fff;font-weight:600}html[data-theme="dark"] .langsw a.on{color:#0b1020}
 </style>
 </head>
 <body>
@@ -149,6 +159,7 @@ svg.fg .zone{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 4
  <span class="brand">Curso FDE · AI Forward Deployed / AI tech lead</span>
  <button id="contBtn" class="primary">Continuar onde parei</button>
  <button id="themeBtn" aria-label="Tema">◐ Tema</button>
+ <span class="langsw" role="group" aria-label="Idioma / Language"><a href="./" hreflang="pt" lang="pt" data-l="pt" class="on">PT</a><a href="en.html" hreflang="en" lang="en" data-l="en">EN</a></span>
  <button id="expBtn">Exportar</button>
  <button id="impBtn">Importar</button>
  <input type="file" id="impFile" accept="application/json,.json" hidden>
@@ -3198,5 +3209,10 @@ print("- Incidentes: %d, tempo médio de mitigação %.0f min" % (len(incidentes
  show(location.hash ? location.hash.slice(1) : (views[0] ? views[0].id : ""));
 })();
 </script>
+<script>(function(){var K="curso-fde-lang",S="curso-fde-lang-scroll";
+document.querySelectorAll(".langsw a").forEach(function(a){a.addEventListener("click",function(e){var l=a.getAttribute("data-l");if(a.classList.contains("on")){e.preventDefault();return;}e.preventDefault();
+try{localStorage.setItem(K,l);}catch(x){}var h=document.documentElement.scrollHeight-innerHeight;try{sessionStorage.setItem(S,JSON.stringify({h:location.hash,f:h>0?scrollY/h:0}));}catch(x){}
+location.href=(l==="en"?"en.html":"./")+location.hash;});});
+try{var v=JSON.parse(sessionStorage.getItem(S)||"null");sessionStorage.removeItem(S);if(v&&v.h===location.hash&&v.f>0){var go=function(){var h=document.documentElement.scrollHeight-innerHeight;scrollTo(0,Math.round(v.f*h));};requestAnimationFrame(function(){requestAnimationFrame(go);});setTimeout(go,120);}}catch(x){}})();</script>
 </body>
 </html>
