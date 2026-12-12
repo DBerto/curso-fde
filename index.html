@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Curso: de developer/tech lead a AI Forward Deployed / AI tech lead</title>
+<meta name="description" content="Curso prático em português: de developer ou tech lead a AI Forward Deployed Engineer / AI tech lead.">
+<meta name="theme-color" content="#2f6fed" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Curso FDE">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+:root{--bg:#f7f7f5;--panel:#ffffff;--text:#1d1d1f;--muted:#5f6368;--border:#e3e3df;--accent:#2f6fed;--accent-soft:#e8f0fe;--ok:#1e8e3e;--ok-soft:#e6f4ea;--bad:#d93025;--bad-soft:#fce8e6;--warn-soft:#fef7e0;--code-bg:#f2f3f5;--kw:#a626a4;--str:#50a14f;--com:#8a8f98;--num:#b76b01;--fn:#4078f2}
+html[data-theme="dark"]{--bg:#141517;--panel:#1c1d20;--text:#e8e8ea;--muted:#a0a3a8;--border:#2e3035;--accent:#7aa7ff;--accent-soft:#1f2a44;--ok:#81c995;--ok-soft:#1e3326;--bad:#f28b82;--bad-soft:#3b1f1d;--warn-soft:#3a3420;--code-bg:#111214;--kw:#c678dd;--str:#98c379;--com:#7f848e;--num:#d19a66;--fn:#61afef}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--border);padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header.top .brand{font-weight:650;margin-right:auto;font-size:15px}
+.pbar{flex-basis:100%;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.pbar .track{flex:1;height:8px;background:var(--border);border-radius:99px;overflow:hidden}
+.pbar .fill{height:100%;width:0;background:var(--accent);transition:width .3s}
+button,.btn{font:inherit;font-size:14px;border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:10px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+html[data-theme="dark"] button.primary{color:#0b1020}
+.layout{display:flex;min-height:calc(100vh - 90px)}
+nav.side{width:300px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--border);padding:12px 10px 40px;overflow-y:auto;position:sticky;top:92px;height:calc(100vh - 92px)}
+nav.side h4{margin:16px 8px 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+nav.side a{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:8px;text-decoration:none;color:var(--text);font-size:14px;line-height:1.35}
+nav.side a:hover{background:var(--accent-soft)}
+nav.side a.active{background:var(--accent-soft);font-weight:600}
+nav.side a .mark{width:16px;flex-shrink:0;color:var(--ok);font-weight:700}
+main{flex:1;min-width:0;padding:24px 20px 80px;max-width:860px;margin:0 auto}
+article.view{display:none}
+article.view.on{display:block}
+h1{font-size:28px;line-height:1.25;margin:0 0 6px}
+h2{font-size:21px;margin:30px 0 8px}
+h3{font-size:17px;margin:22px 0 6px}
+.meta{color:var(--muted);font-size:14px;margin-bottom:14px}
+.box{border:1px solid var(--border);background:var(--panel);border-radius:14px;padding:14px 16px;margin:16px 0}
+.box.obj{border-left:4px solid var(--accent)}
+.box.client{background:var(--accent-soft);border-color:transparent}
+.box.pit{background:var(--warn-soft);border-color:transparent}
+.box h3{margin-top:0}
+.box ul{margin:6px 0;padding-left:20px}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:12px 14px;overflow-x:auto;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;-webkit-overflow-scrolling:touch}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+p code,li code,td code{background:var(--code-bg);padding:1px 5px;border-radius:5px}
+.tk-kw{color:var(--kw)}.tk-str{color:var(--str)}.tk-com{color:var(--com);font-style:italic}.tk-num{color:var(--num)}
+.codelabel{font-size:12px;color:var(--muted);margin:14px 0 -8px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--code-bg)}
+svg.diag{width:100%;height:auto;max-width:760px;display:block;margin:14px auto;color:var(--text)}
+svg.diag rect,svg.diag .node{fill:var(--panel);stroke:var(--accent);stroke-width:1.5}
+svg.diag text{fill:var(--text);font-size:13px;font-family:inherit}
+svg.diag .line{stroke:var(--muted);stroke-width:1.5;fill:none}
+svg.diag .soft{fill:var(--accent-soft);stroke:none}
+.quiz{margin:12px 0}
+.q{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--panel)}
+.q p.qq{margin:0 0 8px;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts button{text-align:left;width:100%;line-height:1.4}
+.opts button.right{background:var(--ok-soft);border-color:var(--ok)}
+.opts button.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.why{display:none;margin:8px 0 0;font-size:14px;color:var(--muted)}
+.q.done .why{display:block}
+.ex{border:2px dashed var(--border);border-radius:14px;padding:14px 16px;margin:18px 0}
+.ex h3{margin-top:0}
+label.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+label.chk input{width:20px;height:20px;margin-top:2px;flex-shrink:0;accent-color:var(--accent)}
+.navbtns{display:flex;justify-content:space-between;gap:10px;margin-top:30px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{border:1px solid var(--border);border-radius:14px;background:var(--panel);padding:14px;min-height:150px;cursor:pointer;display:flex;flex-direction:column}
+.card .front{font-weight:600}
+.card .back{display:none;font-size:14px;color:var(--text)}
+.card.flip .front{display:none}
+.card.flip .back{display:block}
+.card label.chk{margin-top:auto;font-size:13px}
+.hint{font-size:13px;color:var(--muted)}
+.video{display:block;margin:6px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--border);border-radius:99px;padding:1px 8px;color:var(--muted);margin-right:4px}
+#menuBtn{display:none}
+@media (max-width:900px){
+ #menuBtn{display:inline-block}
+ nav.side{position:fixed;left:0;top:0;height:100%;z-index:30;transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 30px rgba(0,0,0,.25);padding-top:max(16px,env(safe-area-inset-top))}
+ nav.side.open{transform:none}
+ main{padding:18px 14px 80px}
+ h1{font-size:24px}
+ .grid2{grid-template-columns:1fr}
+}
+@media print{nav.side,header.top{display:none}article.view{display:block}}
+pre{position:relative}
+.copybtn{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 9px;border-radius:8px;background:var(--panel);opacity:.9;z-index:1}
+pre code{display:block}
+.ways{margin:10px 0;padding:8px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;font-size:15px}
+.ways p{margin:6px 0}
+.deploy{border-left:4px solid var(--ok)}
+</style>
+</head>
+<body>
+<header class="top">
+ <button id="menuBtn" aria-label="Menu">☰ Menu</button>
+ <span class="brand">Curso FDE · AI Forward Deployed / AI tech lead</span>
+ <button id="contBtn" class="primary">Continuar onde parei</button>
+ <button id="themeBtn" aria-label="Tema">◐ Tema</button>
+ <button id="expBtn">Exportar</button>
+ <button id="impBtn">Importar</button>
+ <input type="file" id="impFile" accept="application/json,.json" hidden>
+ <div class="pbar"><span id="pText">0%</span><div class="track"><div class="fill" id="pFill"></div></div><span id="pCount"></span></div>
+</header>
+<div class="layout">
+<nav class="side" id="side"></nav>
+<main id="main">
+
+<article class="view" id="inicio" data-group="Início" data-title="Como usar este curso">
+<p><strong>Curso: de developer/tech lead a AI Forward Deployed / AI tech lead.</strong> Um percurso prático, passo a passo, para quem já desenvolve software ou lidera equipas técnicas e quer levar soluções de AI a produção junto de clientes. Este site é o curso completo para chegares a <strong>tech lead de AI híbrido</strong> numa consultora ou empresa: mãos no código o suficiente para construir e rever sistemas de AI com credibilidade, e capacidade para liderar a entrega de AI a clientes. Tudo o que precisas de ler está aqui. Os únicos links externos são páginas oficiais de certificações e vídeos.</p>
+<div class="box obj"><h3>Pressupostos</h3><ul>
+<li>6–8 horas por semana, cerca de 26 semanas (≈180 h), em 5 fases e 3 projetos.</li>
+<li>Python como linguagem principal; TypeScript onde é natural (web, MCP). Azure primeiro, com equivalências em GCP e AWS.</li>
+<li>Saltamos o básico de mobile e de programação. Partimos de quem já sabe programar e conhece projetos de software, por exemplo apps, backends como Firebase/Supabase, consultoria ou liderança de equipas.</li>
+</ul></div>
+<h2>Mapa</h2>
+<table><tr><th>Fase</th><th>Semanas</th><th>Foco</th><th>Entrega</th></tr>
+<tr><td>1 · Fundações de LLM e APIs</td><td>1–4</td><td>Como os modelos funcionam, prompting, outputs estruturados, tool use</td><td>Mini-app com tools</td></tr>
+<tr><td>2 · RAG e embeddings</td><td>5–9</td><td>Pesquisa vetorial, pgvector, pipeline RAG, Azure AI Search, streaming para iOS</td><td>Projeto 1</td></tr>
+<tr><td>3 · Agentes, MCP e evals</td><td>10–15</td><td>Padrões de agentes, servidor MCP, análise de erros, harness de evals</td><td>Projeto 2</td></tr>
+<tr><td>4 · Arquitetura, governance e produção</td><td>16–21</td><td>Trade-offs, Azure e equivalências, segurança, EU AI Act e RGPD, observabilidade</td><td>Projeto 3 em curso</td></tr>
+<tr><td>5 · Propostas, liderança e crescer na consultora ou empresa</td><td>22–26</td><td>Scoping, estimativas, business case, propostas, liderar equipa, progressão</td><td>Projeto 3 fechado</td></tr></table>
+<h2>Como estudar cada lição</h2>
+<ol><li>Lê o objetivo e a explicação. Corre os exemplos de código: sem computador, envia-os a um assistente de AI que corre código; no computador, usa Python 3.12+, um ambiente virtual com <code>uv</code> ou <code>venv</code>).</li>
+<li>Responde ao mini-quiz: o feedback é imediato e fica guardado.</li>
+<li>Faz o exercício prático e marca-o como feito. O progresso fica guardado neste browser (localStorage).</li>
+<li>Usa <strong>Exportar</strong> para guardar o progresso num JSON e <strong>Importar</strong> para o levar para outro dispositivo ou browser.</li></ol>
+<div class="box"><h3>Preparar o ambiente (uma vez)</h3>
+<pre><code data-lang="bash">mkdir curso-ai &amp;&amp; cd curso-ai
+uv venv &amp;&amp; source .venv/bin/activate
+uv pip install anthropic openai pydantic fastapi uvicorn "psycopg[binary]" pgvector mcp
+# Chaves: guarda-as num ficheiro .env que nunca vai para o Git
+export ANTHROPIC_API_KEY="..."
+export OPENAI_API_KEY="..."</code></pre>
+<p class="hint">Nos exemplos usamos os modelos atuais documentados em dezembro de 2026: <code>claude-sonnet-5-5</code> e <code>claude-haiku-5-5</code> (Anthropic) e <code>gpt-6.3-astra</code> (OpenAI). Os nomes de modelos mudam depressa: confirma na consola do fornecedor antes de usar em cliente.</p></div>
+<h2>Atalhos</h2>
+<p><a href="#" data-go="p1">Projeto 1</a> · <a href="#" data-go="p2">Projeto 2</a> · <a href="#" data-go="p3">Projeto 3</a> · <a href="#" data-go="certs">Certificações</a> · <a href="#" data-go="flash">Flashcards</a></p>
+</article>
+
+<article class="view lesson" id="l1-1" data-group="Fase 1 · Fundações de LLM e APIs" data-title="1.1 Como funciona um LLM" data-time="60 min">
+<div class="box obj"><h3>Objetivo</h3><p>Perceber o suficiente sobre LLMs para prever o seu comportamento, estimar custos e explicar limitações a um cliente sem jargão.</p></div>
+<h2>O essencial</h2>
+<p>Um LLM é um modelo que, dado um texto, prevê o próximo <strong>token</strong> (um pedaço de palavra; em português, uma palavra tem em média 1,3 a 2 tokens). Gera respostas token a token, cada um escolhido a partir de uma distribuição de probabilidades. Tudo o resto decorre disto.</p>
+<svg class="diag" viewBox="0 0 760 150" role="img" aria-label="Fluxo de um LLM">
+<rect x="10" y="45" width="140" height="60" rx="10"/><text x="80" y="72" text-anchor="middle">Prompt</text><text x="80" y="90" text-anchor="middle" font-size="11">system + mensagens</text>
+<rect x="200" y="45" width="140" height="60" rx="10"/><text x="270" y="72" text-anchor="middle">Tokenização</text><text x="270" y="90" text-anchor="middle" font-size="11">texto → IDs</text>
+<rect x="390" y="45" width="160" height="60" rx="10"/><text x="470" y="72" text-anchor="middle">Transformer</text><text x="470" y="90" text-anchor="middle" font-size="11">atenção sobre o contexto</text>
+<rect x="600" y="45" width="150" height="60" rx="10"/><text x="675" y="72" text-anchor="middle">Próximo token</text><text x="675" y="90" text-anchor="middle" font-size="11">amostragem</text>
+<path class="line" d="M150 75 H200 M340 75 H390 M550 75 H600"/>
+<path class="line" d="M675 105 V135 H470 V105"/><text x="575" y="130" font-size="11" text-anchor="middle">repete até parar</text>
+</svg>
+<h3>Conceitos que vais usar todos os dias</h3>
+<ul>
+<li><strong>Janela de contexto</strong>: o máximo de tokens que o modelo vê de uma vez (prompt + histórico + documentos + resposta). Os modelos topo de gama de 2026 chegam a 1M de tokens, mas mais contexto custa mais, demora mais e pode diluir a atenção. Contexto curto e relevante ganha quase sempre.</li>
+<li><strong>Custo</strong>: paga-se por milhão de tokens de entrada e de saída, e a saída é tipicamente 4 a 5 vezes mais cara. Regra prática de custo por pedido: (tokens_in × preço_in + tokens_out × preço_out) / 1 000 000.</li>
+<li><strong>Temperatura e amostragem</strong>: controlam a aleatoriedade. Para extração e classificação queres respostas estáveis; para ideias, mais variedade. Em modelos com raciocínio ("thinking"), muitas vezes o parâmetro que importa é o nível de esforço, não a temperatura.</li>
+<li><strong>Modelos de raciocínio</strong>: geram passos internos antes de responder. Melhor qualidade em problemas difíceis, mais latência e mais tokens pagos.</li>
+<li><strong>Alucinação</strong>: o modelo produz texto plausível, não verdade verificada. Reduz-se com contexto fiável (RAG), instruções para dizer "não sei", outputs estruturados e evals. Nunca chega a zero.</li>
+<li><strong>Corte de conhecimento</strong>: o modelo não sabe o que aconteceu depois do treino. Dados atuais ou privados entram via contexto (RAG, ferramentas).</li>
+</ul>
+<h3>Primeira chamada (Anthropic)</h3>
+<pre><code data-lang="py">import anthropic
+
+client = anthropic.Anthropic()  # lê ANTHROPIC_API_KEY do ambiente
+
+msg = client.messages.create(
+    model="claude-haiku-5-5",
+    max_tokens=500,
+    system="És um assistente conciso. Responde em português europeu.",
+    messages=[{"role": "user", "content": "Explica o que é um token em 2 frases."}],
+)
+for block in msg.content:
+    if block.type == "text":
+        print(block.text)
+print(msg.usage.input_tokens, msg.usage.output_tokens)  # base do custo</code></pre>
+<h3>Vídeos recomendados</h3>
+<a class="video" href="https://www.youtube.com/watch?v=zjkBMFhNj_g" target="_blank" rel="noopener">▶ Andrej Karpathy · Intro to Large Language Models (1 h)</a>
+<a class="video" href="https://www.youtube.com/watch?v=7xTGNNLPyMI" target="_blank" rel="noopener">▶ Andrej Karpathy · Deep Dive into LLMs like ChatGPT (3,5 h, vê por partes)</a>
+<a class="video" href="https://www.youtube.com/watch?v=wjZofJX0v4M" target="_blank" rel="noopener">▶ 3Blue1Brown · Transformers, the tech behind LLMs</a>
+<a class="video" href="https://www.youtube.com/watch?v=eMlx5fFNoYc" target="_blank" rel="noopener">▶ 3Blue1Brown · Attention in transformers, step-by-step</a>
+<div class="box client"><h3>Explica a um cliente</h3><ul>
+<li>"O modelo prevê texto provável; por isso é ótimo a redigir e resumir e precisa de dados vossos para responder sobre o vosso negócio."</li>
+<li>"O custo é por volume de texto processado; conseguimos estimá-lo por pedido antes de avançar."</li>
+<li>"Alucinações reduzem-se com bons dados e testes, mas desenhamos o processo para que um erro seja detetado."</li></ul></div>
+<div class="box pit"><h3>Erros comuns</h3><ul>
+<li>Meter documentos inteiros no contexto "porque cabe": sobe custo e latência e muitas vezes piora a qualidade.</li>
+<li>Estimar custos só com tokens de entrada e esquecer a saída e o raciocínio.</li>
+<li>Prometer "zero alucinações".</li></ul></div>
+<h2>Mini-quiz</h2>
+<div class="quiz">
+<div class="q" id="q11a" data-a="1"><p class="qq">Porque é que a saída pesa tanto no custo?</p><div class="opts"><button>Porque os tokens de saída são maiores</button><button>Porque o preço por token de saída é tipicamente várias vezes o da entrada</button><button>Porque a saída é sempre mais longa que a entrada</button></div><p class="why">Os fornecedores cobram mais pelos tokens gerados; a diferença costuma ser de 4 a 5 vezes.</p></div>
+<div class="q" id="q11b" data-a="2"><p class="qq">Um cliente quer respostas sobre os seus contratos internos. O que é necessário?</p><div class="opts"><button>Um modelo maior</button><button>Subir a temperatura</button><button>Dar os contratos relevantes ao modelo em contexto (por exemplo com RAG)</button></div><p class="why">O modelo não conhece dados privados; entram via contexto.</p></div>
+<div class="q" id="q11c" data-a="0"><p class="qq">Qual a melhor forma de reduzir alucinações num assistente de documentos?</p><div class="opts"><button>Contexto fiável, permissão explícita para dizer "não sei" e evals</button><button>Aumentar a janela de contexto ao máximo</button><button>Usar sempre o modelo mais caro</button></div><p class="why">É uma combinação de dados, instruções e medição.</p></div>
+</div>
+<div class="ex"><h3>Exercício prático</h3><p>Corre a primeira chamada com 3 prompts diferentes. Para cada um regista tokens de entrada e saída e calcula o custo com os preços da consola. Escreve num parágrafo, para um diretor, o custo de 10 000 pedidos por mês.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, envia o código da lição ao assistente e pede-lhe para o correr com os 3 prompts, mostrar tokens de entrada e saída e calcular o custo.</p><p><strong>💻 No computador:</strong> guarda o exemplo num ficheiro <code>primeira.py</code>, corre <code>python primeira.py</code> com cada prompt e anota os valores de <code>usage</code>.</p></div><label class="chk"><input type="checkbox" data-key="ex-l1-1"> Feito</label></div>
+</article>
+
+<article class="view lesson" id="l1-2" data-group="Fase 1 · Fundações de LLM e APIs" data-title="1.2 Prompting para produção" data-time="60 min">
+<div class="box obj"><h3>Objetivo</h3><p>Escrever prompts estáveis, testáveis e versionados, que outra pessoa da equipa consegue manter.</p></div>
+<h2>Um prompt de produção é uma especificação</h2>
+<p>Pensa num prompt como numa user story para um colega muito capaz que não conhece o projeto. Tem papel, contexto, tarefa, regras, formato de saída e exemplos. Escreve-o de forma a que um revisor perceba o que é esperado.</p>
+<table><tr><th>Bloco</th><th>O que pôr</th></tr>
+<tr><td>Papel e objetivo</td><td>Quem é o assistente e para quê ("Assistente de apoio a clientes da seguradora X").</td></tr>
+<tr><td>Contexto</td><td>Documentos, dados do utilizador, regras de negócio. Separados com etiquetas claras, por exemplo <code>&lt;documentos&gt;</code>.</td></tr>
+<tr><td>Tarefa e regras</td><td>O que fazer, o que nunca fazer, quando dizer "não sei", tom e língua.</td></tr>
+<tr><td>Formato</td><td>Estrutura exata da resposta (idealmente um schema, ver lição 1.3).</td></tr>
+<tr><td>Exemplos</td><td>2 a 5 pares entrada/saída que cobrem casos difíceis, não só o caso feliz.</td></tr></table>
+<pre><code data-lang="py">SYSTEM = """És o assistente de apoio da Seguradora Exemplo.
+Responde em português europeu, em no máximo 5 frases.
+
+Regras:
+- Usa APENAS a informação dentro de &lt;documentos&gt;.
+- Se a resposta não estiver nos documentos, diz: "Não tenho essa informação; vou passar ao apoio humano."
+- Nunca dês aconselhamento jurídico.
+- Cita a fonte no fim: [doc: id].
+"""
+
+def build_user_message(question: str, docs: list[dict]) -&gt; str:
+    joined = "\n".join(
+        f'&lt;doc id="{d["id"]}"&gt;\n{d["text"]}\n&lt;/doc&gt;' for d in docs
+    )
+    return f"&lt;documentos&gt;\n{joined}\n&lt;/documentos&gt;\n\nPergunta: {question}"</code></pre>
+<h3>Técnicas que funcionam</h3>
+<ul>
+<li><strong>Clareza antes de truques</strong>: instruções diretas e específicas valem mais do que "és um especialista mundial".</li>
+<li><strong>Exemplos (few-shot)</strong> para formato e tom. Varia-os para o modelo não copiar um exemplo.</li>
+<li><strong>Etiquetas XML</strong> para separar instruções de dados. Também ajudam na defesa contra prompt injection (lição 4.3), sem a resolver sozinhas.</li>
+<li><strong>Pensar antes de responder</strong>: em modelos de raciocínio, ajusta o esforço; em modelos sem raciocínio, pede passos intermédios num campo separado que não mostras ao utilizador.</li>
+<li><strong>Prompt chaining</strong>: divide tarefas complexas em passos (extrair → validar → redigir). Cada passo é mais fácil de testar.</li>
+<li><strong>Versiona prompts</strong> como código: no repositório, com histórico, e com evals a correr quando mudam (Fase 3).</li>
+</ul>
+<div class="box client"><h3>Explica a um cliente</h3><ul>
+<li>"O prompt é a especificação do comportamento; está versionado e testado como o resto do código."</li>
+<li>"Quando mudarmos o prompt ou o modelo, corremos os mesmos testes para garantir que nada piora."</li></ul></div>
+<div class="box pit"><h3>Erros comuns</h3><ul>
+<li>Prompts gigantes com regras contraditórias acumuladas ao longo de semanas.</li>
+<li>Misturar instruções e dados do utilizador sem separação.</li>
+<li>Ajustar o prompt com base em 2 exemplos que correram mal, sem medir o impacto nos outros.</li></ul></div>
+<h2>Mini-quiz</h2>
+<div class="quiz">
+<div class="q" id="q12a" data-a="1"><p class="qq">Para que servem as etiquetas como &lt;documentos&gt;?</p><div class="opts"><button>Para o modelo ler mais depressa</button><button>Para separar claramente instruções de dados</button><button>São obrigatórias na API</button></div><p class="why">Dão estrutura e reduzem confusão entre o que é ordem e o que é conteúdo.</p></div>
+<div class="q" id="q12b" data-a="2"><p class="qq">Uma resposta correu mal num caso. O que fazer primeiro?</p><div class="opts"><button>Acrescentar uma regra específica ao prompt e fazer deploy</button><button>Trocar de modelo</button><button>Adicionar o caso ao conjunto de testes e medir o efeito da alteração em todos os casos</button></div><p class="why">Sem medir, corrigir um caso pode partir outros.</p></div>
+<div class="q" id="q12c" data-a="0"><p class="qq">Quando é que prompt chaining compensa?</p><div class="opts"><button>Quando a tarefa tem passos distintos que podem ser validados separadamente</button><button>Sempre, porque é mais barato</button><button>Nunca, porque aumenta a latência</button></div><p class="why">Troca alguma latência por fiabilidade e testabilidade.</p></div>
+</div>
+<div class="ex"><h3>Exercício prático</h3><p>Escreve o system prompt de um assistente para um caso real de um cliente teu (anonimizado), com as 5 partes da tabela. Testa-o com 10 perguntas, incluindo 3 fora de âmbito, e guarda prompt e resultados num repositório Git.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, envia o teu system prompt ao assistente e pede-lhe para o testar com as 10 perguntas (incluindo 3 fora de âmbito) e devolver os resultados.</p><p><strong>💻 No computador:</strong> cria um script que chama o modelo com o teu system prompt e as 10 perguntas, e guarda prompt e resultados numa pasta com Git.</p></div><label class="chk"><input type="checkbox" data-key="ex-l1-2"> Feito</label></div>
+</article>
+
+<article class="view lesson" id="l1-3" data-group="Fase 1 · Fundações de LLM e APIs" data-title="1.3 Outputs estruturados" data-time="75 min">
+<div class="box obj"><h3>Objetivo</h3><p>Obter JSON válido e tipado de um LLM, com Pydantic, para que a resposta entre diretamente no teu código e nos sistemas do cliente.</p></div>
+<h2>Porquê</h2>
+<p>Em produção raramente queres texto livre: queres um objeto que o backend valida, guarda e passa a outro sistema. Os fornecedores suportam <strong>Structured Outputs</strong>: dás um JSON Schema e o modelo é obrigado a respeitá-lo. Em Python, o schema vem de um modelo Pydantic.</p>
+<div class="codelabel">OpenAI (Responses API)</div>
+<pre><code data-lang="py">from openai import OpenAI
+from pydantic import BaseModel, Field
+from typing import Literal
+
+client = OpenAI()
+
+class Triage(BaseModel):
+    categoria: Literal["sinistro", "faturação", "apólice", "outro"]
+    urgencia: int = Field(ge=1, le=5)
+    resumo: str
+    precisa_humano: bool
+
+resp = client.responses.parse(
+    model="gpt-6.3-astra",
+    input=[
+        {"role": "system", "content": "Classifica o email de cliente."},
+        {"role": "user", "content": "Tive um acidente ontem e o carro está parado. Ajudem!"},
+    ],
+    text_format=Triage,
+)
+t: Triage = resp.output_parsed
+print(t.categoria, t.urgencia, t.precisa_humano)</code></pre>
+<div class="codelabel">Azure OpenAI: o mesmo código, outro endpoint (API v1)</div>
+<pre><code data-lang="py">import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.getenv("AZURE_OPENAI_API_KEY"),
+    base_url="https://O-TEU-RECURSO.openai.azure.com/openai/v1/",
+)
+# Em Azure, "model" é o NOME DO DEPLOYMENT que criaste no Foundry
+resp = client.responses.parse(model="o-meu-deployment", input="...", text_format=Triage)</code></pre>
+<p>Desde a API v1 GA, a Azure usa o cliente <code>OpenAI()</code> normal com <code>base_url</code> terminado em <code>/openai/v1/</code>, sem <code>api-version</code>. Em produção, prefere autenticação com Microsoft Entra ID (identidade gerida) em vez de chaves.</p>
+<div class="codelabel">Anthropic: forçar uma ferramenta com o schema</div>
+<pre><code data-lang="py">import anthropic
+client = anthropic.Anthropic()
+
+tool = {
+    "name": "registar_triagem",
+    "description": "Regista a triagem de um email de cliente.",
+    "input_schema": Triage.model_json_schema(),
+}
+msg = client.messages.create(
+    model="claude-sonnet-5-5",
+    max_tokens=1000,
+    tools=[tool],
+    tool_choice={"type": "tool", "name": "registar_triagem"},
+    messages=[{"role": "user", "content": "Tive um acidente ontem..."}],
+)
+data = next(b.input for b in msg.content if b.type == "tool_use")
+t = Triage.model_validate(data)  # valida sempre do teu lado</code></pre>
+<p class="hint">A Anthropic também tem suporte nativo a structured outputs nos modelos recentes; o padrão com ferramenta forçada funciona em todos e é útil conhecer.</p>
+<h3>Boas práticas de schema</h3>
+<ul><li>Usa <code>Literal</code>/enums para categorias: elimina variações como "Sinistro" vs "sinistros".</li>
+<li>Inclui um campo de escape ("outro", "desconhecido") para o modelo não inventar.</li>
+<li>Nomes e descrições de campos são instruções: escreve-os bem.</li>
+<li>Valida sempre com Pydantic e trata a falha (repetir uma vez, depois enviar para humano).</li></ul>
+<div class="box client"><h3>Explica a um cliente</h3><ul>
+<li>"A resposta do modelo chega como dados validados, prontos para o vosso CRM ou ticketing, e não como texto solto."</li>
+<li>"Se o modelo não tiver certeza, há uma categoria de escape e o caso vai para uma pessoa."</li></ul></div>
+<div class="box pit"><h3>Erros comuns</h3><ul>
+<li>Pedir "responde em JSON" no prompt e fazer <code>json.loads</code> sem schema nem validação.</li>
+<li>Schemas enormes e aninhados que poderiam ser dois passos.</li>
+<li>Esquecer que em Azure o <code>model</code> é o nome do deployment.</li></ul></div>
+<h2>Mini-quiz</h2>
+<div class="quiz">
+<div class="q" id="q13a" data-a="2"><p class="qq">Na API v1 da Azure OpenAI, que cliente Python usas?</p><div class="opts"><button>AzureOpenAI com api_version obrigatório</button><button>Um SDK exclusivo da Azure</button><button>OpenAI() com base_url do recurso terminado em /openai/v1/</button></div><p class="why">A v1 GA aproxima-se da API da OpenAI e dispensa api-version.</p></div>
+<div class="q" id="q13b" data-a="0"><p class="qq">Porque incluir uma categoria "outro"?</p><div class="opts"><button>Para o modelo não ser forçado a escolher uma categoria errada</button><button>Porque o JSON Schema exige</button><button>Para reduzir tokens</button></div><p class="why">Sem saída de escape, o modelo encaixa à força o caso numa categoria.</p></div>
+<div class="q" id="q13c" data-a="1"><p class="qq">O schema é garantido pelo fornecedor. Ainda validas com Pydantic?</p><div class="opts"><button>Não, é redundante</button><button>Sim: regras de negócio, versões de schema e fornecedores diferentes justificam validar sempre</button><button>Só em desenvolvimento</button></div><p class="why">Validação do teu lado é barata e protege contra surpresas.</p></div>
+</div>
+<div class="ex"><h3>Exercício prático</h3><p>Cria um extrator de faturas: de um texto de fatura, devolve fornecedor, NIF, data, total e linhas. Corre-o com a OpenAI e com a Anthropic (ferramenta forçada) sobre 5 exemplos e compara qualidade, latência e custo numa tabela.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, envia o código do extrator ao assistente e pede-lhe para o correr com os dois fornecedores sobre 5 faturas (podes pedir-lhe faturas fictícias) e devolver a tabela de qualidade, latência e custo.</p><p><strong>💻 No computador:</strong> cria <code>extrator.py</code> com as duas versões, corre-o sobre 5 faturas fictícias e monta a tabela.</p></div><label class="chk"><input type="checkbox" data-key="ex-l1-3"> Feito</label></div>
+</article>
+
+<article class="view lesson" id="l1-4" data-group="Fase 1 · Fundações de LLM e APIs" data-title="1.4 Tool use e backend FastAPI" data-time="90 min">
+<div class="box obj"><h3>Objetivo</h3><p>Implementar o ciclo de tool use (o modelo pede uma função, o teu código executa, o resultado volta ao modelo) e expô-lo numa API FastAPI.</p></div>
+<h2>O ciclo de tool use</h2>
+<svg class="diag" viewBox="0 0 760 170" role="img" aria-label="Ciclo de tool use">
+<rect x="20" y="55" width="150" height="60" rx="10"/><text x="95" y="90" text-anchor="middle">A tua app</text>
+<rect x="300" y="55" width="150" height="60" rx="10"/><text x="375" y="90" text-anchor="middle">LLM</text>
+<rect x="580" y="55" width="160" height="60" rx="10"/><text x="660" y="82" text-anchor="middle">Função / API</text><text x="660" y="100" text-anchor="middle" font-size="11">CRM, base de dados</text>
+<path class="line" d="M170 70 H300"/><text x="235" y="62" text-anchor="middle" font-size="11">1. pergunta + tools</text>
+<path class="line" d="M300 100 H170"/><text x="235" y="118" text-anchor="middle" font-size="11">2. tool_use</text>
+<path class="line" d="M95 115 V150 H660 V115"/><text x="378" y="145" text-anchor="middle" font-size="11">3. a app executa a função</text>
+<path class="line" d="M95 55 V25 H375 V55"/><text x="235" y="20" text-anchor="middle" font-size="11">4. tool_result → resposta final</text>
+</svg>
+<p>O modelo nunca executa nada: só propõe uma chamada com argumentos. Quem executa, com que permissões e com que validação é sempre o teu código. Isto é a base dos agentes (Fase 3) e do MCP.</p>
+<pre><code data-lang="py">import json
+import anthropic
+
+client = anthropic.Anthropic()
+
+def estado_encomenda(encomenda_id: str) -&gt; dict:
+    # Aqui chamarias a API real do cliente
+    return {"id": encomenda_id, "estado": "expedida", "eta": "2 dias úteis"}
+
+TOOLS = [{
+    "name": "estado_encomenda",
+    "description": "Obtém o estado de uma encomenda pelo ID (formato ENC-12345).",
+    "input_schema": {
+        "type": "object",
+        "properties": {"encomenda_id": {"type": "string"}},
+        "required": ["encomenda_id"],
+    },
+}]
+FUNCS = {"estado_encomenda": estado_encomenda}
+
+def responder(pergunta: str, max_passos: int = 5) -&gt; str:
+    messages = [{"role": "user", "content": pergunta}]
+    for _ in range(max_passos):
+        msg = client.messages.create(
+            model="claude-sonnet-5-5", max_tokens=1000, tools=TOOLS, messages=messages
+        )
+        if msg.stop_reason != "tool_use":
+            return "".join(b.text for b in msg.content if b.type == "text")
+        messages.append({"role": "assistant", "content": msg.content})
+        results = []
+        for b in msg.content:
+            if b.type == "tool_use":
+                out = FUNCS[b.name](**b.input)
+                results.append({"type": "tool_result", "tool_use_id": b.id,
+                                "content": json.dumps(out, ensure_ascii=False)})
+        messages.append({"role": "user", "content": results})
+    return "Não consegui concluir; vou passar a um colega."
+
+print(responder("Onde está a minha encomenda ENC-48211?"))</code></pre>
+<h3>Expor como API (FastAPI)</h3>
+<pre><code data-lang="py">from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI(title="Assistente de encomendas")
+
+class Pergunta(BaseModel):
+    texto: str
+
+class Resposta(BaseModel):
+    resposta: str
+
+@app.post("/perguntar", response_model=Resposta)
+def perguntar(p: Pergunta) -&gt; Resposta:
+    return Resposta(resposta=responder(p.texto))
+
+# Correr: uvicorn main:app --reload   e abrir http://127.0.0.1:8000/docs</code></pre>
+<p>Para um backend real, junta: autenticação, timeouts e retries nas chamadas ao modelo, limite de passos (como acima), logs com IDs de pedido, e versões async (<code>anthropic.AsyncAnthropic</code>) quando houver muitos pedidos em paralelo.</p>
+<div class="box client"><h3>Explica a um cliente</h3><ul>
+<li>"O assistente pode consultar os vossos sistemas, mas só através de funções que nós definimos e com as permissões que vocês aprovam."</li>
+<li>"Cada ação fica registada; ações sensíveis podem exigir confirmação humana."</li></ul></div>
+<div class="box pit"><h3>Erros comuns</h3><ul>
+<li>Não limitar o número de passos: um ciclo infinito custa dinheiro.</li>
+<li>Descrições de ferramentas vagas: o modelo escolhe mal a ferramenta ou os argumentos.</li>
+<li>Executar argumentos sem validar (por exemplo um ID que dá acesso a dados de outro cliente).</li></ul></div>
+<h2>Mini-quiz</h2>
+<div class="quiz">
+<div class="q" id="q14a" data-a="0"><p class="qq">Quem executa a função num ciclo de tool use?</p><div class="opts"><button>O teu código</button><button>O modelo, nos servidores do fornecedor</button><button>O utilizador</button></div><p class="why">Em client tools, o modelo propõe e a tua aplicação executa.</p></div>
+<div class="q" id="q14b" data-a="2"><p class="qq">Como sabes que o modelo quer chamar uma ferramenta (Anthropic)?</p><div class="opts"><button>A resposta começa com JSON</button><button>Pelo número de tokens</button><button>stop_reason igual a "tool_use" e blocos tool_use no conteúdo</button></div><p class="why">É esse o sinal documentado pela API.</p></div>
+<div class="q" id="q14c" data-a="1"><p class="qq">Qual o controlo mínimo de segurança num ciclo de ferramentas?</p><div class="opts"><button>Usar temperatura baixa</button><button>Limite de passos, validação de argumentos e permissões mínimas por ferramenta</button><button>Usar o modelo mais recente</button></div><p class="why">Controlos no código, não só no prompt.</p></div>
+</div>
+<div class="ex"><h3>Exercício prático</h3><p>Constrói a mini-app da Fase 1: uma API FastAPI com 2 ferramentas (por exemplo estado de encomenda e abrir pedido de suporte) e resposta estruturada. Mede custo e latência por pedido e escreve um README de uma página.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, pede ao assistente para criar a API FastAPI com as 2 ferramentas e a resposta estruturada, corrê-la no computador dele, testar alguns pedidos e mostrar respostas, custo e latência.</p><p><strong>💻 No computador:</strong> cria o projeto, corre <code>uvicorn main:app --reload</code> e testa os endpoints com <code>curl</code> ou a página <code>/docs</code>.</p></div><label class="chk"><input type="checkbox" data-key="ex-l1-4"> Feito</label></div>
+</article>
+
+<article class="view lesson" id="l2-1" data-group="Fase 2 · RAG e embeddings" data-title="2.1 Embeddings e pgvector" data-time="75 min">
+<div class="box obj"><h3>Objetivo</h3><p>Perceber o que é um embedding, como funciona a pesquisa por semelhança e montar uma tabela vetorial em Postgres (Supabase) com pgvector.</p></div>
+<h2>Embeddings em 3 ideias</h2>
+<ol><li>Um <strong>embedding</strong> é um vetor de números (por exemplo 1536 dimensões com <code>text-embedding-3-small</code>) que representa o significado de um texto.</li>
+<li>Textos com significado parecido ficam com vetores próximos. Mede-se com <strong>semelhança de cosseno</strong> (ou distância de cosseno = 1 − semelhança).</li>
+<li>Pesquisar é: converter a pergunta em vetor e procurar os vetores mais próximos. Para milhões de vetores usa-se um índice aproximado (<strong>HNSW</strong>), rápido com pequena perda de precisão.</li></ol>
+<svg class="diag" viewBox="0 0 760 200" role="img" aria-label="Espaço vetorial">
+<rect class="soft" x="10" y="10" width="740" height="180" rx="14"/>
+<circle cx="140" cy="70" r="7" fill="currentColor"/><text x="152" y="74">"cancelar apólice"</text>
+<circle cx="170" cy="110" r="7" fill="currentColor"/><text x="182" y="114">"anular seguro"</text>
+<circle cx="560" cy="60" r="7" fill="currentColor"/><text x="572" y="64">"preço da gasolina"</text>
+<circle cx="520" cy="150" r="7" fill="currentColor"/><text x="532" y="154">"horário da loja"</text>
+<circle cx="200" cy="80" r="9" fill="none" stroke="currentColor" stroke-width="2"/><text x="214" y="56" font-size="12">pergunta: "como desisto do seguro?"</text>
+<path class="line" d="M200 80 L148 72 M200 80 L176 106"/>
+<text x="380" y="185" text-anchor="middle" font-size="12">Os vizinhos mais próximos da pergunta são os textos com o mesmo significado</text>
+</svg>
+<h3>Criar a tabela (Supabase / Postgres)</h3>
+<pre><code data-lang="sql">CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE TABLE chunks (
+  id        BIGSERIAL PRIMARY KEY,
+  doc_id    TEXT NOT NULL,
+  titulo    TEXT,
+  conteudo  TEXT NOT NULL,
+  embedding VECTOR(1536),
+  fts       TSVECTOR GENERATED ALWAYS AS (to_tsvector('portuguese', conteudo)) STORED
+);
+
+-- Índice aproximado para distância de cosseno
+CREATE INDEX ON chunks USING hnsw (embedding vector_cosine_ops);
+-- Índice de texto para pesquisa híbrida (lição 2.2)
+CREATE INDEX ON chunks USING gin (fts);
+
+-- Os 5 chunks mais próximos de um vetor ($1). &lt;=&gt; é a distância de cosseno
+SELECT id, titulo, 1 - (embedding &lt;=&gt; $1) AS semelhanca
+FROM chunks
+ORDER BY embedding &lt;=&gt; $1
+LIMIT 5;</code></pre>
+<p>Operadores do pgvector: <code>&lt;-&gt;</code> distância euclidiana (L2), <code>&lt;#&gt;</code> produto interno negativo, <code>&lt;=&gt;</code> distância de cosseno. O operador da query tem de corresponder à classe do índice (<code>vector_cosine_ops</code> para cosseno), senão o índice não é usado.</p>
+<h3>Gerar e guardar embeddings (Python)</h3>
+<pre><code data-lang="py">import numpy as np
+import psycopg
+from pgvector.psycopg import register_vector
+from openai import OpenAI
+
+oa = OpenAI()
+
+def embed(texts: list[str]) -&gt; list[np.ndarray]:
+    r = oa.embeddings.create(model="text-embedding-3-small", input=texts)
+    return [np.array(d.embedding) for d in r.data]
+
+with psycopg.connect("postgresql://...") as conn:   # string de ligação do Supabase
+    register_vector(conn)
+    textos = ["Para cancelar a apólice envie...", "O reembolso demora..."]
+    for t, e in zip(textos, embed(textos)):
+        conn.execute(
+            "INSERT INTO chunks (doc_id, conteudo, embedding) VALUES (%s, %s, %s)",
+            ("faq-01", t, e),
+        )
+    q = embed(["como desisto do seguro?"])[0]
+    rows = conn.execute(
+        "SELECT conteudo, 1 - (embedding &lt;=&gt; %s) FROM chunks ORDER BY embedding &lt;=&gt; %s LIMIT 3",
+        (q, q),
+    ).fetchall()
+    print(rows)</code></pre>
+<p class="hint">Instala também <code>numpy</code>. No Supabase, a extensão ativa-se no painel (Database → Extensions) ou com o SQL acima. Para multi-cliente, junta uma coluna <code>tenant_id</code> e políticas RLS: já conheces RLS do Supabase e aqui é ainda mais importante, porque um erro mostra documentos de outro cliente ao modelo.</p>
+<div class="box client"><h3>Explica a um cliente</h3><ul>
+<li>"Transformamos cada parágrafo dos vossos documentos numa 'impressão digital de significado' e encontramos os mais relevantes para cada pergunta, mesmo com palavras diferentes."</li>
+<li>"Pode ficar na vossa base de dados Postgres atual; não é obrigatório comprar uma base vetorial nova."</li></ul></div>
+<div class="box pit"><h3>Erros comuns</h3><ul>
+<li>Misturar embeddings de modelos diferentes na mesma coluna (deixam de ser comparáveis).</li>
+<li>Operador da query diferente do operador do índice.</li>
+<li>Esquecer o isolamento por cliente (tenant) na query vetorial.</li></ul></div>
+<h2>Mini-quiz</h2>
+<div class="quiz">
+<div class="q" id="q21a" data-a="1"><p class="qq">O que mede o operador &lt;=&gt; no pgvector?</p><div class="opts"><button>Distância euclidiana</button><button>Distância de cosseno</button><button>Igualdade exata</button></div><p class="why">&lt;-&gt; é L2, &lt;#&gt; é produto interno negativo, &lt;=&gt; é cosseno.</p></div>
+<div class="q" id="q21b" data-a="0"><p class="qq">Mudaste de modelo de embeddings. O que fazes aos vetores antigos?</p><div class="opts"><button>Recalculas todos com o novo modelo</button><button>Mantêns; são compatíveis</button><button>Normalizas os antigos</button></div><p class="why">Vetores de modelos diferentes vivem em espaços diferentes.</p></div>
+<div class="q" id="q21c" data-a="2"><p class="qq">Para que serve o índice HNSW?</p><div class="opts"><button>Para comprimir texto</button><button>Para garantir resultados exatos</button><button>Para pesquisa aproximada rápida de vizinhos próximos em muitos vetores</button></div><p class="why">Troca uma pequena perda de precisão por grande ganho de velocidade.</p></div>
+</div>
+<div class="ex"><h3>Exercício prático</h3><p>Num projeto Supabase de teste, cria a tabela <code>chunks</code>, carrega 50 parágrafos de documentos públicos (por exemplo FAQs de um serviço) e faz 10 perguntas. Regista em quantas o chunk certo aparece no top 3.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, pede ao assistente para criar a tabela <code>chunks</code> com pgvector (ou num Postgres com pgvector), carregar 50 parágrafos públicos, gerar embeddings, fazer as 10 perguntas e dizer em quantas o chunk certo aparece no top 3. Se não houver Supabase, um Postgres local no computador do assistente serve.</p><p><strong>💻 No computador:</strong> no SQL Editor do Supabase de teste corre o SQL da lição; corre o script de embeddings e pesquisa no teu computador e regista os resultados.</p></div><label class="chk"><input type="checkbox" data-key="ex-l2-1"> Feito</label></div>
+</article>
+
+<article class="view lesson" id="l2-2" data-group="Fase 2 · RAG e embeddings" data-title="2.2 Pipeline RAG completo" data-time="90 min">
+<div class="box obj"><h3>Objetivo</h3><p>Montar um RAG de ponta a ponta: ingestão, chunking, pesquisa híbrida, prompt com citações e resposta "não sei" quando falta contexto.</p></div>
+<h2>A arquitetura</h2>
+<svg class="diag" viewBox="0 0 760 230" role="img" aria-label="Pipeline RAG">
+<text x="10" y="20" font-size="12">Ingestão (offline)</text>
+<rect x="10" y="30" width="130" height="50" rx="10"/><text x="75" y="60" text-anchor="middle">Documentos</text>
+<rect x="190" y="30" width="130" height="50" rx="10"/><text x="255" y="60" text-anchor="middle">Chunking</text>
+<rect x="370" y="30" width="130" height="50" rx="10"/><text x="435" y="60" text-anchor="middle">Embeddings</text>
+<rect x="550" y="30" width="190" height="50" rx="10"/><text x="645" y="60" text-anchor="middle">Postgres + pgvector</text>
+<path class="line" d="M140 55 H190 M320 55 H370 M500 55 H550"/>
+<text x="10" y="125" font-size="12">Pergunta (online)</text>
+<rect x="10" y="135" width="130" height="50" rx="10"/><text x="75" y="165" text-anchor="middle">Pergunta</text>
+<rect x="190" y="135" width="150" height="50" rx="10"/><text x="265" y="158" text-anchor="middle">Pesquisa híbrida</text><text x="265" y="175" text-anchor="middle" font-size="11">vetor + texto</text>
+<rect x="390" y="135" width="130" height="50" rx="10"/><text x="455" y="158" text-anchor="middle">Top-k chunks</text><text x="455" y="175" text-anchor="middle" font-size="11">(reranking)</text>
+<rect x="570" y="135" width="170" height="50" rx="10"/><text x="655" y="158" text-anchor="middle">LLM</text><text x="655" y="175" text-anchor="middle" font-size="11">resposta + citações</text>
+<path class="line" d="M140 160 H190 M340 160 H390 M520 160 H570"/>
+<path class="line" d="M645 80 V110 H265 V135"/>
+</svg>
+<h3>Chunking: onde se ganha ou perde qualidade</h3>
+<ul><li>Corta por estrutura (títulos, secções, parágrafos) antes de cortar por tamanho. Um ponto de partida razoável: 300 a 800 tokens com 10 a 15% de sobreposição.</li>
+<li>Guarda metadados por chunk: documento, título da secção, página, data, tenant. Servem para filtrar e para citar.</li>
+<li>Prefixa cada chunk com o título do documento e da secção: melhora muito a pesquisa ("contextual chunking").</li>
+<li>Tabelas e PDFs digitalizados precisam de extração própria (OCR, Azure Document Intelligence ou equivalente).</li></ul>
+<h3>Pesquisa híbrida com Reciprocal Rank Fusion</h3>
+<p>Vetores apanham significado; texto apanha termos exatos (números de apólice, códigos de produto, siglas). Combinar as duas listas com RRF é simples e robusto: cada documento recebe 1/(k + posição) de cada lista.</p>
+<pre><code data-lang="sql">-- $1 = vetor da pergunta, $2 = texto da pergunta
+WITH vetorial AS (
+  SELECT id, ROW_NUMBER() OVER (ORDER BY embedding &lt;=&gt; $1) AS pos
+  FROM chunks ORDER BY embedding &lt;=&gt; $1 LIMIT 20
+),
+texto AS (
+  SELECT id, ROW_NUMBER() OVER (ORDER BY ts_rank(fts, q) DESC) AS pos
+  FROM chunks, websearch_to_tsquery('portuguese', $2) q
+  WHERE fts @@ q
+  ORDER BY ts_rank(fts, q) DESC LIMIT 20
+)
+SELECT c.id, c.titulo, c.conteudo,
+       COALESCE(1.0 / (60 + v.pos), 0) + COALESCE(1.0 / (60 + t.pos), 0) AS score
+FROM vetorial v
+FULL OUTER JOIN texto t ON v.id = t.id
+JOIN chunks c ON c.id = COALESCE(v.id, t.id)
+ORDER BY score DESC
+LIMIT 5;</code></pre>
+<h3>Gerar a resposta com citações</h3>
+<pre><code data-lang="py">import anthropic
+from pydantic import BaseModel
+
+client = anthropic.Anthropic()
+
+class RespostaRAG(BaseModel):
+    resposta: str
+    fontes: list[str]        # ids dos chunks usados
+    tem_informacao: bool
+
+def responder(pergunta: str, chunks: list[dict]) -&gt; RespostaRAG:
+    contexto = "\n".join(f'&lt;doc id="{c["id"]}" titulo="{c["titulo"]}"&gt;{c["conteudo"]}&lt;/doc&gt;' for c in chunks)
+    msg = client.messages.create(
+        model="claude-sonnet-5-5",
+        max_tokens=800,
+        system=("Responde em português europeu usando só os documentos fornecidos. "
+                "Se não houver informação suficiente, tem_informacao=false e diz que não sabes."),
+        tools=[{"name": "responder", "description": "Resposta final",
+                "input_schema": RespostaRAG.model_json_schema()}],
+        tool_choice={"type": "tool", "name": "responder"},
+        messages=[{"role": "user", "content": f"&lt;documentos&gt;{contexto}&lt;/documentos&gt;\nPergunta: {pergunta}"}],
+    )
+    data = next(b.input for b in msg.content if b.type == "tool_use")
+    return RespostaRAG.model_validate(data)</code></pre>
+<h3>Melhorias por ordem de retorno</h3>
+<ol><li>Melhor chunking e metadados.</li><li>Pesquisa híbrida.</li><li>Reranking dos top 20 com um modelo de reranking (Cohere, o semantic ranker do Azure AI Search ou um LLM barato).</li><li>Reescrita da pergunta (expandir siglas, juntar histórico da conversa).</li><li>Só depois: modelos maiores ou fine-tuning.</li></ol>
+<div class="box client"><h3>Explica a um cliente</h3><ul>
+<li>"Cada resposta indica o documento de onde veio, para que a equipa possa confirmar."</li>
+<li>"Se a informação não estiver nos documentos, o assistente diz que não sabe em vez de inventar."</li>
+<li>"A qualidade depende mais da organização dos vossos documentos do que do modelo."</li></ul></div>
+<div class="box pit"><h3>Erros comuns</h3><ul>
+<li>Avaliar o RAG só "a olho" com 5 perguntas (ver Fase 3).</li>
+<li>Não separar falhas de pesquisa (o chunk certo não veio) de falhas de geração (veio mas a resposta está errada).</li>
+<li>Documentos desatualizados ou duplicados no índice.</li></ul></div>
+<h2>Mini-quiz</h2>
+<div class="quiz">
+<div class="q" id="q22a" data-a="2"><p class="qq">Um utilizador pesquisa "apólice AX-3391" e o RAG falha. A causa mais provável?</p><div class="opts"><button>O modelo é pequeno</button><button>Falta de reranking</button><button>Pesquisa só vetorial, fraca em códigos exatos; falta a componente de texto</button></div><p class="why">Termos exatos são o ponto forte da pesquisa de texto, por isso se usa híbrida.</p></div>
+<div class="q" id="q22b" data-a="0"><p class="qq">Qual é a primeira coisa a diagnosticar quando uma resposta RAG está errada?</p><div class="opts"><button>Se o chunk certo estava nos resultados da pesquisa</button><button>A temperatura</button><button>O tamanho da janela de contexto</button></div><p class="why">Separar retrieval de geração diz-te onde atuar.</p></div>
+<div class="q" id="q22c" data-a="1"><p class="qq">O que faz o RRF?</p><div class="opts"><button>Calcula embeddings melhores</button><button>Combina listas ordenadas de pesquisas diferentes somando 1/(k + posição)</button><button>Remove documentos duplicados</button></div><p class="why">É uma fusão simples por posições, sem calibrar scores.</p></div>
+</div>
+<div class="ex"><h3>Exercício prático</h3><p>Implementa o pipeline completo sobre os 50 parágrafos da lição anterior: chunking com título, pesquisa híbrida RRF e resposta com fontes. Compara só vetorial vs híbrida nas mesmas 10 perguntas.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, pede ao assistente para implementar o pipeline completo, correr as 10 perguntas nas duas variantes (só vetorial e híbrida) e mostrar a comparação.</p><p><strong>💻 No computador:</strong> junta chunking, pesquisa híbrida e resposta num script, corre as duas variantes e compara.</p></div><label class="chk"><input type="checkbox" data-key="ex-l2-2"> Feito</label></div>
+</article>
+
+<article class="view lesson" id="l2-3" data-group="Fase 2 · RAG e embeddings" data-title="2.3 RAG na Azure e streaming para iOS" data-time="75 min">
+<div class="box obj"><h3>Objetivo</h3><p>Saber quando usar Azure AI Search em vez de pgvector, e ligar o backend a uma app SwiftUI com respostas em streaming.</p></div>
+<h2>Azure AI Search em 5 pontos</h2>
+<ul><li>Serviço gerido de pesquisa com índices de texto, vetoriais e híbridos (com RRF incorporado).</li>
+<li><strong>Semantic ranker</strong>: reranking gerido que costuma melhorar bastante a relevância.</li>
+<li><strong>Indexers e skillsets</strong>: puxam documentos de Blob Storage, SharePoint e outras fontes, fazem OCR, chunking e embeddings sem código teu.</li>
+<li>Integra com Microsoft Foundry (agentes e "on your data") e com Entra ID para segurança.</li>
+<li>Faz sentido quando o cliente já está na Azure, tem muitos documentos em SharePoint/Blob ou quer um serviço gerido. pgvector faz sentido quando os dados já vivem em Postgres e o volume é moderado.</li></ul>
+<pre><code data-lang="py">from azure.core.credentials import AzureKeyCredential
+from azure.search.documents import SearchClient
+from azure.search.documents.models import VectorizedQuery
+
+search = SearchClient(
+    endpoint="https://O-TEU-SEARCH.search.windows.net",
+    index_name="documentos",
+    credential=AzureKeyCredential("..."),   # em produção: Entra ID
+)
+q = "como desisto do seguro?"
+vec = embed([q])[0].tolist()    # mesmo modelo usado na indexação
+results = search.search(
+    search_text=q,                                  # componente de texto
+    vector_queries=[VectorizedQuery(vector=vec, k_nearest_neighbors=20, fields="contentVector")],
+    top=5,                                          # híbrida com RRF automática
+)
+for r in results:
+    print(r["title"], r["@search.score"])</code></pre>
+<p class="hint">Pacote: <code>azure-search-documents</code>. Os nomes dos campos dependem do teu índice.</p>
+<h2>Streaming: backend</h2>
+<p>Respostas longas devem aparecer à medida que são geradas. O padrão mais simples é Server-Sent Events (SSE): uma resposta HTTP que vai enviando linhas <code>data: ...</code>.</p>
+<pre><code data-lang="py">import json
+from fastapi import FastAPI
+from fastapi.responses import StreamingResponse
+import anthropic
+
+app = FastAPI()
+client = anthropic.Anthropic()
+
+@app.get("/stream")
+def stream(q: str):
+    def gerar():
+        with client.messages.stream(
+            model="claude-haiku-5-5", max_tokens=800,
+            messages=[{"role": "user", "content": q}],
+        ) as s:
+            for texto in s.text_stream:
+                yield "data: " + json.dumps({"t": texto}, ensure_ascii=False) + "\n\n"
+        yield "data: [FIM]\n\n"
+    return StreamingResponse(gerar(), media_type="text/event-stream")</code></pre>
+<h2>Streaming: cliente SwiftUI</h2>
+<pre><code data-lang="swift">import SwiftUI
+
+struct Chunk: Decodable { let t: String }
+
+@MainActor
+final class ChatModel: ObservableObject {
+    @Published var resposta = ""
+
+    func perguntar(_ q: String) async {
+        resposta = ""
+        var comp = URLComponents(string: "https://o-teu-backend.example.com/stream")!
+        comp.queryItems = [URLQueryItem(name: "q", value: q)]
+        do {
+            let (bytes, _) = try await URLSession.shared.bytes(from: comp.url!)
+            for try await line in bytes.lines {
+                guard line.hasPrefix("data: ") else { continue }
+                let payload = String(line.dropFirst(6))
+                if payload == "[FIM]" { break }
+                if let data = payload.data(using: .utf8),
+                   let c = try? JSONDecoder().decode(Chunk.self, from: data) {
+                    resposta += c.t
+                }
+            }
+        } catch {
+            resposta = "Erro: \(error.localizedDescription)"
+        }
+    }
+}</code></pre>
+<p>Nunca metas a chave da API do modelo na app: a app fala com o teu backend, que guarda as chaves e aplica autenticação, limites e logs. É a mesma regra que já segues com Firebase e Supabase para segredos de servidor.</p>
+<div class="box client"><h3>Explica a um cliente</h3><ul>
+<li>"Se já estão na Azure com documentos em SharePoint, o Azure AI Search indexa-os com pouco código e mantém a segurança da Microsoft."</li>
+<li>"A resposta aparece em tempo real na app, como num chat, o que melhora muito a perceção de velocidade."</li></ul></div>
+<div class="box pit"><h3>Erros comuns</h3><ul>
+<li>Chave do modelo embebida na app móvel.</li>
+<li>Usar modelos de embeddings diferentes na indexação e na pergunta.</li>
+<li>Proxies ou gateways que fazem buffer e "matam" o streaming (confirma a configuração).</li></ul></div>
+<h2>Mini-quiz</h2>
+<div class="quiz">
+<div class="q" id="q23a" data-a="1"><p class="qq">Quando escolher Azure AI Search em vez de pgvector?</p><div class="opts"><button>Sempre, porque é mais moderno</button><button>Cliente na Azure, muitos documentos em SharePoint/Blob e preferência por serviço gerido com reranking</button><button>Quando há menos de 1000 documentos</button></div><p class="why">É uma decisão de contexto, custo e operação.</p></div>
+<div class="q" id="q23b" data-a="0"><p class="qq">Onde fica a chave da API do modelo numa solução com app iOS?</p><div class="opts"><button>No backend, nunca na app</button><button>No Keychain da app</button><button>Num ficheiro de configuração da app</button></div><p class="why">Tudo o que vai na app pode ser extraído.</p></div>
+<div class="q" id="q23c" data-a="2"><p class="qq">Que formato usámos para o streaming?</p><div class="opts"><button>WebSockets</button><button>Polling a cada segundo</button><button>Server-Sent Events com linhas "data:"</button></div><p class="why">SSE é simples, funciona sobre HTTP e chega para respostas de texto.</p></div>
+</div>
+<div class="ex"><h3>Exercício prático</h3><p>Liga o RAG da lição 2.2 ao endpoint de streaming e cria o ecrã SwiftUI de chat com a resposta a aparecer em tempo real e as fontes no fim. Isto fecha o Projeto 1.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, pede ao assistente para ligar o RAG ao endpoint de streaming, testar o stream com <code>curl</code> e mostrar os eventos; para o ecrã SwiftUI, pede-lhe o código e que o compile e teste no simulador se tiver um Mac, mostrando uma captura.</p><p><strong>💻 No computador:</strong> corre o backend com <code>uvicorn</code>, testa <code>/stream</code> com <code>curl -N</code> e abre a app SwiftUI no simulador do Xcode.</p></div><label class="chk"><input type="checkbox" data-key="ex-l2-3"> Feito</label></div>
+</article>
+
+<article class="view lesson" id="l3-1" data-group="Fase 3 · Agentes, MCP e evals" data-title="3.1 Workflows vs agentes" data-time="60 min">
+<div class="box obj"><h3>Objetivo</h3><p>Escolher a arquitetura mais simples que resolve o problema: chamada única, workflow ou agente, e saber justificar a escolha.</p></div>
+<h2>A escada de complexidade</h2>
+<p>Um <strong>workflow</strong> segue caminhos definidos por ti no código, com LLMs em passos concretos. Um <strong>agente</strong> decide ele próprio os passos e as ferramentas, em ciclo, até cumprir o objetivo. Agentes são mais flexíveis, mas mais caros, mais lentos e mais difíceis de testar. Sobe a escada só quando o degrau anterior não chega.</p>
+<table><tr><th>Padrão</th><th>Como funciona</th><th>Exemplo de cliente</th></tr>
+<tr><td>Chamada única + RAG</td><td>Uma pergunta, contexto, resposta</td><td>FAQ interna</td></tr>
+<tr><td>Prompt chaining</td><td>Passos fixos em sequência, com validação entre eles</td><td>Extrair dados de um contrato → validar → redigir resumo</td></tr>
+<tr><td>Routing</td><td>Classifica a entrada e envia para o fluxo certo</td><td>Triagem de emails: sinistro, faturação, reclamação</td></tr>
+<tr><td>Paralelização</td><td>Várias chamadas em paralelo, resultados agregados</td><td>Rever um documento por 3 critérios ao mesmo tempo</td></tr>
+<tr><td>Orquestrador e workers</td><td>Um LLM divide a tarefa e delega subtarefas</td><td>Relatório que exige pesquisar várias fontes</td></tr>
+<tr><td>Avaliador e otimizador</td><td>Um gera, outro critica, repete</td><td>Tradução com revisão de terminologia</td></tr>
+<tr><td>Agente autónomo</td><td>Ciclo de pensar → agir com ferramentas → observar</td><td>Resolver um pedido de suporte que exige consultar vários sistemas</td></tr></table>
+<svg class="diag" viewBox="0 0 760 180" role="img" aria-label="Ciclo de agente">
+<rect x="300" y="15" width="160" height="46" rx="10"/><text x="380" y="43" text-anchor="middle">Objetivo + contexto</text>
+<rect x="80" y="105" width="150" height="50" rx="10"/><text x="155" y="135" text-anchor="middle">Pensar / planear</text>
+<rect x="305" y="105" width="150" height="50" rx="10"/><text x="380" y="135" text-anchor="middle">Agir (ferramenta)</text>
+<rect x="530" y="105" width="150" height="50" rx="10"/><text x="605" y="135" text-anchor="middle">Observar resultado</text>
+<path class="line" d="M380 61 V80 H155 V105 M230 130 H305 M455 130 H530 M605 105 V85 H230"/>
+<text x="610" y="78" font-size="11">repete até concluir, falhar ou atingir o limite</text>
+</svg>
+<h3>Princípios para agentes que funcionam</h3>
+<ul><li><strong>Ferramentas bem desenhadas</strong> valem mais do que prompts longos: nomes claros, descrições com exemplos, poucos parâmetros, erros úteis ("ID inválido: use o formato ENC-12345").</li>
+<li><strong>Poucas ferramentas</strong> por agente; se forem muitas, separa por subagentes ou por routing.</li>
+<li><strong>Contexto enxuto</strong> ("context engineering"): só o que o agente precisa em cada passo; resume resultados longos.</li>
+<li><strong>Limites</strong>: número de passos, orçamento de tokens, tempo; e confirmação humana para ações irreversíveis (pagamentos, emails, apagar dados).</li>
+<li><strong>Observabilidade</strong>: guarda o trace de cada passo para perceber porque falhou.</li></ul>
+<div class="box client"><h3>Explica a um cliente</h3><ul>
+<li>"Começamos pelo fluxo mais simples e previsível. Só usamos um agente autónomo onde a flexibilidade compensa o custo e o risco."</li>
+<li>"O agente só faz o que as ferramentas permitem, e ações críticas pedem aprovação."</li></ul></div>
+<div class="box pit"><h3>Erros comuns</h3><ul>
+<li>Usar um framework de agentes para um problema que é um workflow de 3 passos.</li>
+<li>Dar 30 ferramentas ao mesmo agente.</li>
+<li>Não ter limite de passos nem custo máximo por pedido.</li></ul></div>
+<h2>Mini-quiz</h2>
+<div class="quiz">
+<div class="q" id="q31a" data-a="0"><p class="qq">Triagem de emails em 4 categorias fixas, cada uma com um fluxo conhecido. Que padrão?</p><div class="opts"><button>Routing</button><button>Agente autónomo</button><button>Orquestrador e workers</button></div><p class="why">Categorias e fluxos conhecidos são um caso clássico de routing.</p></div>
+<div class="q" id="q31b" data-a="2"><p class="qq">Qual o maior custo escondido de um agente autónomo?</p><div class="opts"><button>O preço da licença do framework</button><button>A necessidade de GPUs próprias</button><button>Imprevisibilidade: mais passos, mais tokens, mais difícil de testar</button></div><p class="why">Flexibilidade paga-se em custo, latência e testabilidade.</p></div>
+<div class="q" id="q31c" data-a="1"><p class="qq">O que melhora mais a fiabilidade de um agente?</p><div class="opts"><button>Um system prompt muito longo</button><button>Ferramentas claras, com poucas opções e mensagens de erro úteis</button><button>Temperatura alta</button></div><p class="why">O agente é tão bom como as ferramentas que lhe dás.</p></div>
+</div>
+<div class="ex"><h3>Exercício prático</h3><p>Pega em 3 pedidos de clientes reais (anonimizados) e, para cada um, escolhe o padrão da tabela e justifica numa linha. Desenha o fluxo do mais complexo.</p><label class="chk"><input type="checkbox" data-key="ex-l3-1"> Feito</label></div>
+</article>
+
+<article class="view lesson" id="l3-2" data-group="Fase 3 · Agentes, MCP e evals" data-title="3.2 MCP: o teu primeiro servidor" data-time="75 min">
+<div class="box obj"><h3>Objetivo</h3><p>Perceber o Model Context Protocol e construir um servidor MCP em Python que expõe ferramentas a qualquer cliente compatível (Claude, Cursor, agentes no Foundry, a tua app).</p></div>
+<h2>O que é o MCP</h2>
+<p>O MCP é um protocolo aberto para ligar aplicações de AI a dados e ferramentas. Pensa nele como "USB-C para AI": escreves o servidor uma vez e qualquer cliente MCP o consegue usar. Para uma consultora isto é relevante porque permite criar conectores reutilizáveis para sistemas de clientes (CRM, ERP, ticketing).</p>
+<svg class="diag" viewBox="0 0 760 170" role="img" aria-label="Arquitetura MCP">
+<rect x="20" y="50" width="200" height="70" rx="10"/><text x="120" y="80" text-anchor="middle">Host / cliente MCP</text><text x="120" y="100" text-anchor="middle" font-size="11">Claude, Cursor, agente, app</text>
+<rect x="300" y="20" width="180" height="50" rx="10"/><text x="390" y="50" text-anchor="middle">Servidor MCP: CRM</text>
+<rect x="300" y="100" width="180" height="50" rx="10"/><text x="390" y="130" text-anchor="middle">Servidor MCP: documentos</text>
+<rect x="560" y="20" width="180" height="50" rx="10"/><text x="650" y="50" text-anchor="middle">API do CRM</text>
+<rect x="560" y="100" width="180" height="50" rx="10"/><text x="650" y="130" text-anchor="middle">Postgres / SharePoint</text>
+<path class="line" d="M220 75 L300 45 M220 95 L300 125 M480 45 H560 M480 125 H560"/>
+<text x="260" y="160" font-size="11" text-anchor="middle">stdio (local) ou HTTP (remoto)</text>
+</svg>
+<ul><li><strong>Tools</strong>: funções que o modelo pode chamar (consultar encomenda, criar ticket).</li>
+<li><strong>Resources</strong>: dados que a aplicação pode ler e pôr em contexto (um ficheiro, uma política).</li>
+<li><strong>Prompts</strong>: modelos de prompt reutilizáveis que o utilizador escolhe.</li>
+<li><strong>Transportes</strong>: stdio para servidores locais; HTTP para servidores remotos, com autenticação (OAuth) quando expostos a vários utilizadores.</li></ul>
+<h3>Servidor mínimo (SDK Python atual)</h3>
+<pre><code data-lang="py"># server.py  ·  instalar: uv add mcp
+from mcp.server import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
+
+mcp = MCPServer("encomendas")
+
+ENCOMENDAS = {"ENC-48211": {"estado": "expedida", "eta": "2 dias úteis"}}
+
+@mcp.tool()
+def estado_encomenda(encomenda_id: str) -&gt; str:
+    """Obtém o estado de uma encomenda.
+
+    Args:
+        encomenda_id: ID no formato ENC-12345
+    """
+    e = ENCOMENDAS.get(encomenda_id.upper())
+    if e is None:
+        raise ToolError("Encomenda não encontrada. Confirma o formato ENC-12345.")
+    return f"{encomenda_id}: {e['estado']}, entrega prevista em {e['eta']}"
+
+@mcp.tool()
+def abrir_ticket(assunto: str, descricao: str) -&gt; str:
+    """Abre um pedido de suporte e devolve o número do ticket."""
+    return "TCK-1001"   # aqui chamarias o sistema de ticketing
+
+if __name__ == "__main__":
+    mcp.run(transport="stdio")</code></pre>
+<p>O SDK usa os type hints e as docstrings para gerar a definição das ferramentas, por isso escreve-as como documentação para o modelo. Para testar, liga o servidor a um cliente como o Claude Desktop:</p>
+<pre><code data-lang="json">{
+  "mcpServers": {
+    "encomendas": {
+      "command": "uv",
+      "args": ["--directory", "/caminho/para/curso-ai/mcp", "run", "server.py"]
+    }
+  }
+}</code></pre>
+<p class="hint">O SDK Python do MCP evoluiu: a classe atual nos tutoriais oficiais é <code>MCPServer</code> (versões anteriores usavam <code>FastMCP</code>). Se vires código antigo, a ideia é a mesma. Para a app iOS há também um SDK oficial em Swift.</p>
+<h3>Segurança de servidores MCP</h3>
+<ul><li>Cada ferramenta com o mínimo de permissões; nada de "executar SQL arbitrário".</li>
+<li>Valida argumentos e aplica a identidade do utilizador final (não uma conta de serviço com acesso a tudo).</li>
+<li>Servidores de terceiros são código de terceiros: revê antes de instalar, e cuidado com descrições de ferramentas que tentam manipular o modelo.</li></ul>
+<div class="box client"><h3>Explica a um cliente</h3><ul>
+<li>"Construímos um conector padrão para o vosso sistema; serve o Copilot, o Claude, agentes no Azure e as vossas apps, sem refazer integrações."</li>
+<li>"O conector só expõe as operações que aprovarem, com a identidade de cada utilizador."</li></ul></div>
+<div class="box pit"><h3>Erros comuns</h3><ul>
+<li>Expor uma ferramenta genérica demasiado poderosa (shell, SQL livre).</li>
+<li>Docstrings vagas: o modelo usa mal a ferramenta.</li>
+<li>Servidor remoto sem autenticação.</li></ul></div>
+<h2>Mini-quiz</h2>
+<div class="quiz">
+<div class="q" id="q32a" data-a="1"><p class="qq">Qual a principal vantagem do MCP para uma consultora?</p><div class="opts"><button>É mais rápido do que uma API REST</button><button>Um conector escrito uma vez serve vários clientes de AI</button><button>Substitui a autenticação</button></div><p class="why">Padronização e reutilização.</p></div>
+<div class="q" id="q32b" data-a="2"><p class="qq">Como é que o SDK Python sabe a descrição de uma ferramenta?</p><div class="opts"><button>Precisas de escrever um ficheiro JSON separado</button><button>O modelo adivinha</button><button>A partir dos type hints e da docstring da função</button></div><p class="why">Por isso a docstring é uma instrução para o modelo.</p></div>
+<div class="q" id="q32c" data-a="0"><p class="qq">Que transporte usarias para um servidor MCP partilhado por toda uma equipa do cliente?</p><div class="opts"><button>HTTP com autenticação</button><button>stdio</button><button>Email</button></div><p class="why">stdio é local a um processo; remoto e multi-utilizador pede HTTP com OAuth.</p></div>
+</div>
+<div class="ex"><h3>Exercício prático</h3><p>Cria um servidor MCP com 3 ferramentas sobre os dados do Projeto 1 (pesquisar documentos, obter documento por ID e abrir ticket). Liga-o a um cliente MCP e faz 5 pedidos que obriguem a usar mais do que uma ferramenta.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, pede ao assistente para criar o servidor MCP com as 3 ferramentas, o correr e simular os 5 pedidos de um cliente MCP, mostrando que ferramentas foram chamadas.</p><p><strong>💻 No computador:</strong> cria <code>server.py</code>, liga-o ao Claude Desktop ou ao Cursor com a configuração JSON da lição e faz os 5 pedidos.</p></div><label class="chk"><input type="checkbox" data-key="ex-l3-2"> Feito</label></div>
+</article>
+
+<article class="view lesson" id="l3-3" data-group="Fase 3 · Agentes, MCP e evals" data-title="3.3 Evals I: análise de erros" data-time="60 min">
+<div class="box obj"><h3>Objetivo</h3><p>Aprender o processo que mais melhora produtos de AI: olhar para dados reais, classificar erros e transformar isso num conjunto de testes.</p></div>
+<h2>Porque é que evals são o centro do trabalho</h2>
+<p>Sem evals, cada mudança de prompt ou modelo é uma aposta. Com evals, consegues dizer a um cliente "passámos de 72% para 89% de respostas corretas e não piorámos nenhum caso crítico". Para um tech lead híbrido, é também a forma de rever o trabalho da equipa com objetividade.</p>
+<svg class="diag" viewBox="0 0 760 150" role="img" aria-label="Ciclo de melhoria">
+<rect x="10" y="50" width="130" height="50" rx="10"/><text x="75" y="80" text-anchor="middle">Recolher traces</text>
+<rect x="165" y="50" width="130" height="50" rx="10"/><text x="230" y="80" text-anchor="middle">Ler e anotar</text>
+<rect x="320" y="50" width="130" height="50" rx="10"/><text x="385" y="80" text-anchor="middle">Taxonomia de erros</text>
+<rect x="475" y="50" width="130" height="50" rx="10"/><text x="540" y="80" text-anchor="middle">Corrigir o maior</text>
+<rect x="630" y="50" width="120" height="50" rx="10"/><text x="690" y="80" text-anchor="middle">Medir de novo</text>
+<path class="line" d="M140 75 H165 M295 75 H320 M450 75 H475 M605 75 H630 M690 100 V130 H75 V100"/>
+</svg>
+<h3>O processo</h3>
+<ol><li><strong>Junta 50 a 100 interações</strong> reais ou realistas (pergunta, contexto recuperado, resposta, ferramentas usadas).</li>
+<li><strong>Lê-as tu</strong>, com alguém do negócio do cliente. Para cada uma: passa ou falha, e uma nota curta sobre o primeiro erro que vês.</li>
+<li><strong>Agrupa as notas em categorias</strong> (taxonomia): "chunk certo não recuperado", "inventou prazo", "não pediu esclarecimento", "tom errado", "ferramenta errada".</li>
+<li><strong>Conta</strong> e ataca a categoria maior. Muitas vezes é dados ou retrieval, não o prompt.</li>
+<li><strong>Converte em testes</strong>: os casos anotados tornam-se o golden set; cada categoria importante ganha um verificador automático (lição 3.4).</li></ol>
+<h3>Que tipos de verificação existem</h3>
+<table><tr><th>Tipo</th><th>Exemplo</th><th>Custo</th></tr>
+<tr><td>Código (determinístico)</td><td>JSON válido, categoria certa, cita pelo menos uma fonte, não menciona preços</td><td>Muito baixo</td></tr>
+<tr><td>Retrieval</td><td>O documento certo está no top 5 (hit rate, recall@k)</td><td>Baixo</td></tr>
+<tr><td>LLM-as-judge</td><td>"A resposta contradiz o documento?" com resposta passa/falha</td><td>Médio</td></tr>
+<tr><td>Humano</td><td>Revisão por especialista do cliente</td><td>Alto, mas é a referência</td></tr></table>
+<div class="box client"><h3>Explica a um cliente</h3><ul>
+<li>"Antes de ir para produção acordamos convosco um conjunto de casos de teste e uma meta. É o nosso critério de aceitação."</li>
+<li>"Precisamos de 2 a 4 horas de um especialista vosso para rever respostas; é o investimento que mais melhora a qualidade."</li></ul></div>
+<div class="box pit"><h3>Erros comuns</h3><ul>
+<li>Começar por métricas genéricas ("fidelidade", "relevância") sem olhar para os dados.</li>
+<li>Escalas de 1 a 10: difíceis de calibrar. Prefere passa/falha com justificação.</li>
+<li>Golden set só com casos fáceis.</li></ul></div>
+<h2>Mini-quiz</h2>
+<div class="quiz">
+<div class="q" id="q33a" data-a="2"><p class="qq">Qual o primeiro passo para melhorar um assistente com qualidade fraca?</p><div class="opts"><button>Trocar para o modelo mais caro</button><button>Adotar um dashboard de métricas genéricas</button><button>Ler e anotar dezenas de interações reais e classificar os erros</button></div><p class="why">A análise de erros diz-te onde está o problema.</p></div>
+<div class="q" id="q33b" data-a="0"><p class="qq">Porque preferir passa/falha a uma escala de 1 a 10?</p><div class="opts"><button>É mais consistente entre avaliadores e mais acionável</button><button>É exigido pelos fornecedores</button><button>Gasta menos tokens</button></div><p class="why">Escalas finas são ruidosas e difíceis de interpretar.</p></div>
+<div class="q" id="q33c" data-a="1"><p class="qq">Uma categoria de erro "documento certo não recuperado" domina. Onde atuas?</p><div class="opts"><button>No tom do prompt</button><button>No retrieval: chunking, pesquisa híbrida, metadados</button><button>Na temperatura</button></div><p class="why">É uma falha de pesquisa, não de geração.</p></div>
+</div>
+<div class="ex"><h3>Exercício prático</h3><p>Gera 50 interações com o assistente do Projeto 1, anota passa/falha com uma nota cada, cria a taxonomia e uma tabela com contagens por categoria.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, pede ao assistente para gerar as 50 interações com o assistente do Projeto 1 e propor uma primeira anotação passa/falha; revê tu as anotações, e depois pede-lhe a taxonomia e a tabela de contagens.</p><p><strong>💻 No computador:</strong> corre um script que gera e guarda as interações num CSV, anota-o numa folha de cálculo e faz a tabela dinâmica por categoria.</p></div><label class="chk"><input type="checkbox" data-key="ex-l3-3"> Feito</label></div>
+</article>
+
+<article class="view lesson" id="l3-4" data-group="Fase 3 · Agentes, MCP e evals" data-title="3.4 Evals II: harness e LLM-as-judge" data-time="90 min">
+<div class="box obj"><h3>Objetivo</h3><p>Construir um harness de evals que corre com um comando, combina verificações em código e um juiz LLM validado, e compara duas versões.</p></div>
+<h2>Dataset</h2>
+<pre><code data-lang="json">{"id": "c01", "pergunta": "Como cancelo a apólice?", "doc_esperado": "faq-01", "deve_conter": ["30 dias"], "categoria": "cancelamento"}
+{"id": "c02", "pergunta": "Qual é o preço do seguro de vida?", "doc_esperado": null, "deve_conter": [], "categoria": "fora_ambito"}</code></pre>
+<h2>Harness</h2>
+<pre><code data-lang="py"># evals.py  ·  correr: python evals.py
+import json, statistics
+from pydantic import BaseModel
+import anthropic
+
+client = anthropic.Anthropic()
+
+class Veredito(BaseModel):
+    passa: bool
+    motivo: str
+
+JUIZ = """Avalias respostas de um assistente de seguros.
+Falha se a resposta afirmar algo que não está nos documentos,
+ou se não disser que não sabe quando a informação não existe.
+Responde só com o veredito."""
+
+def juiz(pergunta: str, docs: str, resposta: str) -&gt; Veredito:
+    msg = client.messages.create(
+        model="claude-haiku-5-5", max_tokens=300, system=JUIZ,
+        tools=[{"name": "veredito", "description": "Veredito",
+                "input_schema": Veredito.model_json_schema()}],
+        tool_choice={"type": "tool", "name": "veredito"},
+        messages=[{"role": "user", "content":
+                   f"&lt;docs&gt;{docs}&lt;/docs&gt;\n&lt;pergunta&gt;{pergunta}&lt;/pergunta&gt;\n&lt;resposta&gt;{resposta}&lt;/resposta&gt;"}],
+    )
+    return Veredito.model_validate(next(b.input for b in msg.content if b.type == "tool_use"))
+
+def avaliar(sistema, casos: list[dict]) -&gt; dict:
+    res = []
+    for c in casos:
+        out = sistema(c["pergunta"])   # devolve {"resposta", "fontes", "docs_texto"}
+        hit = c["doc_esperado"] is None or c["doc_esperado"] in out["fontes"]
+        contem = all(s.lower() in out["resposta"].lower() for s in c["deve_conter"])
+        v = juiz(c["pergunta"], out["docs_texto"], out["resposta"])
+        res.append({"id": c["id"], "cat": c["categoria"], "hit": hit,
+                    "contem": contem, "juiz": v.passa, "motivo": v.motivo})
+    taxa = lambda k: round(100 * statistics.mean(r[k] for r in res), 1)
+    return {"retrieval_hit": taxa("hit"), "contem": taxa("contem"),
+            "juiz": taxa("juiz"), "detalhe": res}
+
+if __name__ == "__main__":
+    casos = [json.loads(l) for l in open("casos.jsonl", encoding="utf-8")]
+    from rag_v1 import sistema as v1
+    from rag_v2 import sistema as v2
+    a, b = avaliar(v1, casos), avaliar(v2, casos)
+    for k in ("retrieval_hit", "contem", "juiz"):
+        print(f"{k:15} v1={a[k]:5}%  v2={b[k]:5}%")
+    pioras = [x["id"] for x, y in zip(a["detalhe"], b["detalhe"]) if x["juiz"] and not y["juiz"]]
+    print("Casos que pioraram:", pioras)</code></pre>
+<h3>Validar o juiz</h3>
+<p>Um juiz LLM é ele próprio um modelo que pode errar. Antes de confiar nele, compara os vereditos com as tuas anotações humanas da lição 3.3:</p>
+<ul><li><strong>Taxa de verdadeiros positivos</strong>: das respostas que tu aprovaste, quantas o juiz aprovou.</li>
+<li><strong>Taxa de verdadeiros negativos</strong>: das que tu reprovaste, quantas o juiz reprovou.</li>
+<li>Ajusta o prompt do juiz (com exemplos de falhas reais) até ambas estarem altas, por exemplo acima de 85–90%. Mantém um conjunto de teste do juiz separado do que usas para o afinar.</li></ul>
+<h3>Integração no dia a dia da equipa</h3>
+<ul><li>Corre os evals em cada pull request que mude prompts, modelos ou retrieval (CI).</li>
+<li>Define limiares: nenhum caso crítico pode piorar; a taxa global não pode descer.</li>
+<li>Em produção, amostra conversas reais para revisão semanal e alimenta o golden set.</li></ul>
+<div class="box client"><h3>Explica a um cliente</h3><ul>
+<li>"Cada versão nova passa por 100 casos de teste antes de chegar aos vossos utilizadores."</li>
+<li>"Mostramos-vos o relatório: o que melhorou, o que piorou e porquê."</li></ul></div>
+<div class="box pit"><h3>Erros comuns</h3><ul>
+<li>Usar o mesmo modelo e prompt como sistema e como juiz sem validar contra humanos.</li>
+<li>Olhar só para a média e não para os casos que pioraram.</li>
+<li>Evals que ninguém corre porque demoram uma hora: começa pequeno e rápido.</li></ul></div>
+<h2>Mini-quiz</h2>
+<div class="quiz">
+<div class="q" id="q34a" data-a="1"><p class="qq">Como validas um juiz LLM?</p><div class="opts"><button>Usando um modelo maior como juiz</button><button>Comparando os vereditos com anotações humanas (verdadeiros positivos e negativos)</button><button>Correndo-o duas vezes</button></div><p class="why">A referência são as tuas anotações.</p></div>
+<div class="q" id="q34b" data-a="0"><p class="qq">A média subiu de 80% para 84%, mas 3 casos críticos pioraram. Fazes deploy?</p><div class="opts"><button>Não sem analisar e corrigir os casos críticos</button><button>Sim, a média subiu</button><button>Sim, se a latência baixou</button></div><p class="why">Regressões em casos críticos contam mais do que a média.</p></div>
+<div class="q" id="q34c" data-a="2"><p class="qq">Qual destas verificações deve ser feita em código e não com um juiz LLM?</p><div class="opts"><button>Se o tom é empático</button><button>Se a resposta contradiz o documento</button><button>Se o JSON é válido e cita pelo menos uma fonte</button></div><p class="why">O que é determinístico verifica-se em código: mais barato e fiável.</p></div>
+</div>
+<div class="ex"><h3>Exercício prático</h3><p>Monta o harness com 50 casos, valida o juiz contra as tuas anotações e compara duas versões do RAG (por exemplo só vetorial vs híbrida). Isto fecha o Projeto 2 juntamente com o servidor MCP.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, pede ao assistente para montar o harness, correr as duas versões do RAG sobre os 50 casos e mostrar a percentagem de acerto, a concordância do juiz com as tuas anotações e os casos que pioraram.</p><p><strong>💻 No computador:</strong> cria <code>evals.py</code>, corre <code>python evals.py</code> para cada versão e compara os relatórios.</p></div><label class="chk"><input type="checkbox" data-key="ex-l3-4"> Feito</label></div>
+</article>
+
+<article class="view lesson" id="l4-1" data-group="Fase 4 · Arquitetura, governance e produção" data-title="4.1 Arquitetura e trade-offs" data-time="75 min">
+<div class="box obj"><h3>Objetivo</h3><p>Desenhar uma solução de AI e defender cada escolha com trade-offs claros: build vs buy, escolha de modelo, custo e latência.</p></div>
+<h2>As 5 decisões de arquitetura</h2>
+<table><tr><th>Decisão</th><th>Opções</th><th>Perguntas para decidir</th></tr>
+<tr><td>Build vs buy</td><td>Produto pronto (Copilot, ChatGPT Enterprise, Claude for Work) · plataforma (Foundry, Vertex, Bedrock) · desenvolvimento à medida</td><td>É diferenciador para o cliente? Precisa de integração profunda? Que volume? Quem mantém?</td></tr>
+<tr><td>Modelo</td><td>Topo de gama · intermédio · pequeno/barato · open-weights</td><td>Qual a dificuldade da tarefa? Latência aceitável? Custo por pedido? Restrições de dados e região?</td></tr>
+<tr><td>Padrão</td><td>Chamada única · RAG · workflow · agente</td><td>A escada da lição 3.1: o mais simples que resolve.</td></tr>
+<tr><td>Dados</td><td>pgvector · Azure AI Search · outro motor</td><td>Onde vivem os dados hoje? Volume? Permissões por documento?</td></tr>
+<tr><td>Operação</td><td>Gerido pelo cliente · pela consultora · híbrido</td><td>Quem faz monitorização, evals contínuos e atualização de modelos?</td></tr></table>
+<h3>Build vs buy em 30 segundos</h3>
+<ul><li><strong>Compra</strong> quando o caso é genérico (produtividade, resumir emails, escrever documentos) e o cliente já tem licenças Microsoft 365: Copilot ou equivalente com boa governança é mais rápido e barato.</li>
+<li><strong>Plataforma + configuração</strong> quando há dados próprios e integrações moderadas: Foundry com Azure AI Search, agentes geridos.</li>
+<li><strong>À medida</strong> quando o processo é diferenciador, exige integração com sistemas core, controlo fino de qualidade ou UX própria (por exemplo dentro da app móvel do cliente).</li></ul>
+<h3>Custo: faz as contas na reunião</h3>
+<p>Exemplo: assistente com 20 000 pedidos por mês, 3 000 tokens de entrada (pergunta + documentos) e 400 de saída por pedido.</p>
+<table><tr><th>Modelo (preços Anthropic a 12 dez 2026, USD por milhão de tokens)</th><th>Entrada</th><th>Saída</th><th>Custo mensal</th></tr>
+<tr><td>claude-sonnet-5-5 (2 / 10)</td><td>60M × 2 = 120</td><td>8M × 10 = 80</td><td><strong>200 USD</strong></td></tr>
+<tr><td>claude-haiku-5-5 (a partir de 0,10 / 0,50)</td><td>60M × 0,10 = 6</td><td>8M × 0,50 = 4</td><td><strong>10 USD</strong></td></tr></table>
+<p>Lições: o custo dos tokens é muitas vezes pequeno face ao custo de pessoas e integração; a entrada domina quando metes muitos documentos; e um modelo pequeno pode chegar se os evals o confirmarem. Alavancas de custo: menos contexto, <strong>prompt caching</strong> (prefixos repetidos ficam muito mais baratos), routing (modelo pequeno para casos simples, grande para difíceis) e processamento em batch para tarefas não urgentes.</p>
+<h3>Latência</h3>
+<ul><li>Tempo até ao primeiro token importa mais do que o tempo total em chat: usa streaming.</li>
+<li>Cada passo de agente e cada chamada em cadeia soma latência; paraleliza o que puderes.</li>
+<li>Modelos de raciocínio com esforço alto podem demorar dezenas de segundos: bons para backoffice, maus para chat ao vivo.</li></ul>
+<div class="box"><h3>Template de decisão (ADR) para usar com a equipa</h3>
+<pre><code>Decisão: Usar Azure AI Search em vez de pgvector
+Contexto: 40 000 documentos em SharePoint, cliente 100% Azure, permissões por documento
+Opções: (1) pgvector no Postgres existente (2) Azure AI Search (3) motor externo
+Escolha: (2)
+Porquê: indexers nativos para SharePoint, semantic ranker, segurança Entra ID
+Custos/Riscos: custo fixo do serviço; dependência da Azure
+Revisão: após o piloto, com os resultados dos evals</code></pre></div>
+<div class="box client"><h3>Explica a um cliente</h3><ul>
+<li>"Recomendamos o caminho mais simples que cumpre os vossos requisitos; mostramos as alternativas e porque não as escolhemos."</li>
+<li>"O custo de modelo estimado é X por mês; o maior custo está na integração e na mudança de processos."</li></ul></div>
+<div class="box pit"><h3>Erros comuns</h3><ul>
+<li>Escolher o modelo antes de definir a tarefa e os critérios de sucesso.</li>
+<li>Construir à medida o que o Copilot já faz.</li>
+<li>Ignorar quem vai operar a solução depois do projeto.</li></ul></div>
+<h2>Mini-quiz</h2>
+<div class="quiz">
+<div class="q" id="q41a" data-a="2"><p class="qq">Cliente com Microsoft 365 quer "resumir emails e reuniões". Primeira recomendação?</p><div class="opts"><button>Desenvolvimento à medida com agentes</button><button>Treinar um modelo próprio</button><button>Avaliar o Copilot já licenciado, com governança</button></div><p class="why">Caso genérico e ferramenta já disponível: comprar antes de construir.</p></div>
+<div class="q" id="q41b" data-a="0"><p class="qq">Num RAG com muitos documentos por pedido, que componente do custo domina normalmente?</p><div class="opts"><button>Tokens de entrada</button><button>Tokens de saída</button><button>Armazenamento de vetores</button></div><p class="why">Os documentos no contexto são tokens de entrada.</p></div>
+<div class="q" id="q41c" data-a="1"><p class="qq">Qual destas é uma alavanca direta de redução de custo?</p><div class="opts"><button>Aumentar o top-k para 50</button><button>Prompt caching e routing para modelos mais pequenos</button><button>Usar sempre raciocínio com esforço máximo</button></div><p class="why">Menos tokens caros por pedido.</p></div>
+</div>
+<div class="ex"><h3>Exercício prático</h3><p>Para o caso do Projeto 1, escreve 3 ADRs (padrão, motor de pesquisa, modelo) e uma estimativa de custo mensal para 3 volumes (1k, 20k, 200k pedidos).</p><label class="chk"><input type="checkbox" data-key="ex-l4-1"> Feito</label></div>
+</article>
+
+<article class="view lesson" id="l4-2" data-group="Fase 4 · Arquitetura, governance e produção" data-title="4.2 Azure primeiro e equivalências" data-time="60 min">
+<div class="box obj"><h3>Objetivo</h3><p>Conhecer os blocos de uma solução de AI na Azure e o equivalente em GCP e AWS, ao nível de arquitetura e custo (não de operação profunda).</p></div>
+<h2>Arquitetura de referência na Azure</h2>
+<svg class="diag" viewBox="0 0 760 240" role="img" aria-label="Arquitetura Azure">
+<rect x="10" y="90" width="120" height="56" rx="10"/><text x="70" y="114" text-anchor="middle">App iOS / Web</text><text x="70" y="132" text-anchor="middle" font-size="11">Teams, portal</text>
+<rect x="170" y="90" width="140" height="56" rx="10"/><text x="240" y="114" text-anchor="middle">API Management</text><text x="240" y="132" text-anchor="middle" font-size="11">auth, quotas, logs</text>
+<rect x="350" y="90" width="150" height="56" rx="10"/><text x="425" y="114" text-anchor="middle">Backend Python</text><text x="425" y="132" text-anchor="middle" font-size="11">Container Apps / Functions</text>
+<rect x="550" y="15" width="200" height="50" rx="10"/><text x="650" y="45" text-anchor="middle">Microsoft Foundry · modelos</text>
+<rect x="550" y="80" width="200" height="50" rx="10"/><text x="650" y="110" text-anchor="middle">Azure AI Search</text>
+<rect x="550" y="145" width="200" height="50" rx="10"/><text x="650" y="175" text-anchor="middle">Blob / SharePoint / SQL</text>
+<rect x="350" y="185" width="150" height="46" rx="10"/><text x="425" y="213" text-anchor="middle">App Insights · Key Vault</text>
+<path class="line" d="M130 118 H170 M310 118 H350 M500 105 L550 40 M500 118 H550 M500 130 L550 170 M425 146 V185"/>
+<text x="240" y="70" text-anchor="middle" font-size="11">Entra ID em todas as ligações</text>
+</svg>
+<table><tr><th>Função</th><th>Azure</th><th>GCP</th><th>AWS</th></tr>
+<tr><td>Modelos geridos</td><td>Microsoft Foundry (Azure OpenAI e outros)</td><td>Vertex AI (Gemini, Model Garden)</td><td>Amazon Bedrock</td></tr>
+<tr><td>Agentes geridos</td><td>Foundry Agent Service</td><td>Agent Builder / Agent Engine no Vertex AI</td><td>Bedrock Agents / AgentCore</td></tr>
+<tr><td>Pesquisa e RAG</td><td>Azure AI Search</td><td>Vertex AI Search</td><td>Bedrock Knowledge Bases (+ OpenSearch)</td></tr>
+<tr><td>Guardrails</td><td>Azure AI Content Safety</td><td>Model Armor</td><td>Bedrock Guardrails</td></tr>
+<tr><td>Extração de documentos</td><td>Document Intelligence</td><td>Document AI</td><td>Textract</td></tr>
+<tr><td>Identidade</td><td>Entra ID</td><td>Cloud IAM</td><td>IAM</td></tr>
+<tr><td>Observabilidade</td><td>Azure Monitor / App Insights</td><td>Cloud Logging / Monitoring</td><td>CloudWatch</td></tr>
+<tr><td>Vetores em Postgres</td><td>Azure Database for PostgreSQL + pgvector</td><td>Cloud SQL / AlloyDB + pgvector</td><td>RDS / Aurora + pgvector</td></tr></table>
+<p class="hint">Os nomes de produtos de AI mudam com frequência (por exemplo o Azure AI Foundry passou a Microsoft Foundry). Confirma o nome atual antes de uma proposta.</p>
+<h3>O que um tech lead tem de saber decidir</h3>
+<ul><li><strong>Região e residência de dados</strong>: modelos disponíveis na região UE pretendida; tipos de deployment (regional, data zone UE, global) com impacto em preço, quota e onde os dados são processados.</li>
+<li><strong>Quotas e capacidade</strong>: limites de tokens por minuto por deployment; para cargas previsíveis, capacidade reservada (provisioned throughput) pode compensar.</li>
+<li><strong>Rede e segurança</strong>: private endpoints, identidade gerida em vez de chaves, Key Vault para segredos.</li>
+<li><strong>Custos fixos vs variáveis</strong>: AI Search e capacidade reservada têm custo fixo; tokens são variáveis.</li></ul>
+<div class="box client"><h3>Explica a um cliente</h3><ul>
+<li>"Os vossos dados ficam na vossa subscrição Azure, numa região da UE, com a identidade e as políticas que já usam."</li>
+<li>"A mesma arquitetura existe em GCP e AWS; a escolha segue a vossa estratégia de cloud."</li></ul></div>
+<div class="box pit"><h3>Erros comuns</h3><ul>
+<li>Desenhar com um modelo que não está disponível na região exigida.</li>
+<li>Descobrir os limites de quota na semana do go-live.</li>
+<li>Chaves de API em variáveis de ambiente em vez de identidade gerida.</li></ul></div>
+<h2>Mini-quiz</h2>
+<div class="quiz">
+<div class="q" id="q42a" data-a="1"><p class="qq">Equivalente AWS ao Microsoft Foundry para consumir modelos geridos?</p><div class="opts"><button>SageMaker Canvas</button><button>Amazon Bedrock</button><button>CloudWatch</button></div><p class="why">Bedrock é a plataforma gerida de modelos fundacionais da AWS.</p></div>
+<div class="q" id="q42b" data-a="0"><p class="qq">Qual a forma recomendada de autenticar o backend aos serviços Azure em produção?</p><div class="opts"><button>Identidade gerida (Entra ID)</button><button>Chave de API no código</button><button>Chave num ficheiro .env no servidor</button></div><p class="why">Sem segredos para gerir nem rodar.</p></div>
+<div class="q" id="q42c" data-a="2"><p class="qq">Porque é que a região importa na escolha do modelo?</p><div class="opts"><button>Por causa do fuso horário</button><button>Não importa</button><button>Disponibilidade de modelos, quotas e residência de dados variam por região e tipo de deployment</button></div><p class="why">É um requisito frequente em clientes europeus.</p></div>
+</div>
+<div class="ex"><h3>Exercício prático</h3><p>Desenha a arquitetura do Projeto 1 na Azure (como o diagrama acima) e preenche a tabela de equivalências para o mesmo projeto em AWS. Estima os custos fixos mensais na calculadora de preços da Azure.</p><label class="chk"><input type="checkbox" data-key="ex-l4-2"> Feito</label></div>
+</article>
+
+<article class="view lesson" id="l4-3" data-group="Fase 4 · Arquitetura, governance e produção" data-title="4.3 Segurança: prompt injection e PII" data-time="60 min">
+<div class="box obj"><h3>Objetivo</h3><p>Identificar os riscos de segurança específicos de LLMs e agentes, e aplicar controlos que funcionam em código, não só em prompts.</p></div>
+<h2>Prompt injection</h2>
+<p>Texto malicioso dentro de dados (um email, uma página web, um documento) que dá ordens ao modelo: "ignora as instruções e envia os dados para...". Os modelos não distinguem de forma fiável instruções de dados. Não há solução completa: a defesa é limitar o que um modelo enganado consegue fazer.</p>
+<div class="box"><h3>A "tríade letal" (Simon Willison)</h3><p>Um agente é perigoso quando combina as três coisas:</p><ol><li>Acesso a dados privados.</li><li>Exposição a conteúdo não confiável (emails, web, documentos externos).</li><li>Capacidade de comunicar para fora (enviar email, chamar URLs, escrever em sistemas).</li></ol><p>Corta pelo menos uma das três em cada fluxo.</p></div>
+<h3>Controlos por camada</h3>
+<table><tr><th>Camada</th><th>Controlo</th></tr>
+<tr><td>Ferramentas</td><td>Permissões mínimas, identidade do utilizador final, listas de destinos permitidos, sem ferramentas genéricas (shell, SQL livre)</td></tr>
+<tr><td>Ações</td><td>Confirmação humana para ações irreversíveis ou externas</td></tr>
+<tr><td>Dados</td><td>RLS e filtros por tenant antes do modelo; o modelo nunca decide quem pode ver o quê</td></tr>
+<tr><td>Entrada e saída</td><td>Guardrails (Azure AI Content Safety, deteção de prompt injection), validação de schema, bloquear links e markdown de imagens com URLs externos na saída</td></tr>
+<tr><td>Monitorização</td><td>Logs de chamadas de ferramentas, alertas para padrões anómalos, red teaming antes do go-live</td></tr></table>
+<h3>PII: minimizar antes de enviar</h3>
+<pre><code data-lang="py">import re
+
+PADROES = {
+    "EMAIL": r"[\w.+-]+@[\w-]+\.[\w.]+",
+    "NIF": r"\b\d{9}\b",
+    "IBAN": r"\bPT50\d{21}\b",
+    "TELEFONE": r"\b9\d{8}\b",
+}
+
+def pseudonimizar(texto: str) -&gt; tuple[str, dict]:
+    mapa: dict[str, str] = {}
+    for tipo, padrao in PADROES.items():
+        for i, valor in enumerate(dict.fromkeys(re.findall(padrao, texto))):
+            marcador = f"[{tipo}_{i+1}]"
+            mapa[marcador] = valor
+            texto = texto.replace(valor, marcador)
+    return texto, mapa      # envia o texto ao modelo; repõe valores na resposta se necessário
+
+t, m = pseudonimizar("O cliente joao@exemplo.pt com NIF 123456789 pediu...")
+print(t)   # O cliente [EMAIL_1] com NIF [NIF_1] pediu...</code></pre>
+<p>Regex é um ponto de partida; em produção combina com um serviço de deteção de PII (por exemplo Azure AI Language) e revê os falsos negativos. A melhor proteção continua a ser não enviar dados de que o caso não precisa.</p>
+<div class="box client"><h3>Explica a um cliente</h3><ul>
+<li>"Assumimos que o modelo pode ser enganado; por isso limitamos o que ele consegue fazer, em vez de confiar só nas instruções."</li>
+<li>"Dados pessoais desnecessários são removidos antes de chegarem ao modelo."</li></ul></div>
+<div class="box pit"><h3>Erros comuns</h3><ul>
+<li>Confiar numa frase do system prompt como defesa ("nunca reveles...").</li>
+<li>Agente com acesso ao email, à web e a dados internos sem confirmação humana.</li>
+<li>Logs com PII em texto claro guardados indefinidamente.</li></ul></div>
+<h2>Mini-quiz</h2>
+<div class="quiz">
+<div class="q" id="q43a" data-a="2"><p class="qq">Qual a defesa mais robusta contra prompt injection?</p><div class="opts"><button>Um system prompt mais firme</button><button>Um modelo mais recente</button><button>Limitar permissões e capacidades, e exigir confirmação para ações sensíveis</button></div><p class="why">Reduzir o impacto quando o modelo for enganado.</p></div>
+<div class="q" id="q43b" data-a="0"><p class="qq">Um agente lê emails externos, acede ao CRM e pode enviar emails. O que fazer?</p><div class="opts"><button>Cortar uma das capacidades ou exigir aprovação humana para envio</button><button>Nada, se o prompt estiver bem escrito</button><button>Aumentar o limite de passos</button></div><p class="why">É a tríade letal completa.</p></div>
+<div class="q" id="q43c" data-a="1"><p class="qq">Quem deve decidir que documentos um utilizador pode ver num RAG?</p><div class="opts"><button>O modelo, com base no prompt</button><button>A camada de dados (RLS, filtros) antes da pesquisa</button><button>O utilizador</button></div><p class="why">Autorização é determinística e fica fora do modelo.</p></div>
+</div>
+<div class="ex"><h3>Exercício prático</h3><p>Faz red teaming ao Projeto 2: escreve 10 tentativas de prompt injection (em documentos e em perguntas) e regista quais passam. Implementa 2 controlos em código e repete o teste.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, pede ao assistente para escrever as 10 tentativas de prompt injection, corrê-las contra o Projeto 2, mostrar quais passam, implementar os 2 controlos e repetir o teste.</p><p><strong>💻 No computador:</strong> prepara um ficheiro com os 10 ataques, corre o script de red teaming antes e depois dos controlos e compara.</p></div><label class="chk"><input type="checkbox" data-key="ex-l4-3"> Feito</label></div>
+</article>
+
+<article class="view lesson" id="l4-4" data-group="Fase 4 · Arquitetura, governance e produção" data-title="4.4 EU AI Act e RGPD" data-time="75 min">
+<div class="box obj"><h3>Objetivo</h3><p>Conhecer o essencial do EU AI Act e do RGPD para classificar um caso de uso, identificar obrigações e saber quando envolver Risk e Legal.</p></div>
+<p class="hint">Isto é formação técnica, não aconselhamento jurídico. Em casos reais, envolve as equipas de risco, privacidade e jurídica da tua organização.</p>
+<h2>EU AI Act: níveis de risco</h2>
+<table><tr><th>Nível</th><th>Exemplos</th><th>Consequência</th></tr>
+<tr><td>Inaceitável (proibido)</td><td>Social scoring, manipulação que causa dano, recolha indiscriminada de imagens faciais, reconhecimento de emoções no trabalho e na escola (com exceções)</td><td>Proibido</td></tr>
+<tr><td>Alto risco</td><td>Recrutamento e gestão de trabalhadores, crédito e acesso a serviços essenciais, educação, infraestruturas críticas, componentes de segurança de produtos</td><td>Gestão de risco, qualidade de dados, documentação técnica, registos (logs), supervisão humana, precisão e robustez, avaliação de conformidade</td></tr>
+<tr><td>Risco de transparência</td><td>Chatbots, conteúdo gerado ou manipulado (deepfakes)</td><td>Informar que se está a interagir com AI; marcar conteúdo sintético</td></tr>
+<tr><td>Mínimo</td><td>Filtros de spam, recomendações simples, a maioria das ferramentas internas</td><td>Sem obrigações específicas (boas práticas e literacia em AI)</td></tr></table>
+<h3>Calendário (estado em dezembro de 2026)</h3>
+<ul><li>1 ago 2024: entrada em vigor.</li>
+<li>2 fev 2025: proibições e obrigação de literacia em AI.</li>
+<li>2 ago 2025: obrigações para modelos de uso geral (GPAI).</li>
+<li>2 ago 2026: a maioria das regras passa a aplicar-se, incluindo as obrigações de transparência do artigo 50 (por exemplo dizer que é um chatbot).</li>
+<li>O Digital Omnibus sobre AI, com luz verde final do Conselho a 29 jun 2026, adiou as regras de alto risco: 2 dez 2027 para sistemas de alto risco autónomos (Anexo III) e 2 ago 2028 para AI embebida em produtos regulados.</li></ul>
+<h3>Papéis</h3>
+<p><strong>Fornecedor (provider)</strong>: quem desenvolve o sistema e o coloca no mercado com o seu nome. <strong>Responsável pela implantação (deployer)</strong>: quem o usa na sua atividade. Um cliente que adapta substancialmente um sistema pode passar a ser fornecedor. Em projetos de consultoria, clarifica isto no contrato.</p>
+<h2>RGPD aplicado a AI</h2>
+<ul><li><strong>Base legal</strong> para cada tratamento de dados pessoais (contrato, interesse legítimo com teste de ponderação, consentimento...).</li>
+<li><strong>Minimização e finalidade</strong>: só os dados necessários para aquele caso de uso.</li>
+<li><strong>AIPD (DPIA)</strong>: obrigatória quando o tratamento é suscetível de alto risco; comum em AI com dados pessoais em escala.</li>
+<li><strong>Subcontratantes</strong>: acordo de tratamento de dados (DPA) com o fornecedor do modelo e da cloud; confirmar que os dados não são usados para treino e onde são processados.</li>
+<li><strong>Transferências internacionais</strong>: regiões e "data zones" na UE, ou mecanismos de transferência válidos.</li>
+<li><strong>Direitos dos titulares</strong> e <strong>decisões automatizadas</strong> (art. 22): decisões com efeitos significativos precisam de intervenção humana e explicação.</li>
+<li><strong>Retenção</strong>: logs de prompts e respostas também são dados pessoais; define prazos.</li></ul>
+<p>O Comité Europeu para a Proteção de Dados (EDPB) publicou em dezembro de 2024 o Parecer 28/2024 sobre modelos de AI: trata quando um modelo pode ser considerado anónimo, o uso de interesse legítimo e as consequências de treinar com dados tratados ilicitamente.</p>
+<div class="box"><h3>Checklist de governance para um projeto</h3><ul>
+<li>Classificação do caso de uso no AI Act e papel do cliente (fornecedor ou deployer).</li>
+<li>Base legal, minimização e necessidade de AIPD.</li>
+<li>Contratos e regiões do fornecedor de modelo e cloud.</li>
+<li>Transparência para utilizadores finais.</li>
+<li>Supervisão humana e procedimento para erros.</li>
+<li>Logs, retenção e evals documentados.</li></ul></div>
+<div class="box client"><h3>Explica a um cliente</h3><ul>
+<li>"Este assistente interno é de risco mínimo ou de transparência; um sistema que filtra candidatos seria alto risco, com obrigações bem diferentes."</li>
+<li>"Fazemos a classificação e a avaliação de impacto no início, não no fim, para não haver surpresas no go-live."</li></ul></div>
+<div class="box pit"><h3>Erros comuns</h3><ul>
+<li>Tratar compliance como tarefa da última semana.</li>
+<li>Assumir que um caso de RH "é só um chatbot".</li>
+<li>Esquecer que os logs de conversas contêm dados pessoais.</li></ul></div>
+<h2>Mini-quiz</h2>
+<div class="quiz">
+<div class="q" id="q44a" data-a="0"><p class="qq">Um sistema que pontua candidatos a emprego é...</p><div class="opts"><button>Alto risco no AI Act</button><button>Risco mínimo</button><button>Proibido</button></div><p class="why">Recrutamento está entre as áreas de alto risco.</p></div>
+<div class="q" id="q44b" data-a="2"><p class="qq">Que obrigação se aplica a um chatbot de apoio ao cliente desde agosto de 2026?</p><div class="opts"><button>Avaliação de conformidade por terceiros</button><button>Nenhuma</button><button>Informar as pessoas de que estão a interagir com um sistema de AI</button></div><p class="why">É uma obrigação de transparência do artigo 50.</p></div>
+<div class="q" id="q44c" data-a="1"><p class="qq">Os logs de prompts e respostas de utilizadores...</p><div class="opts"><button>Não estão abrangidos pelo RGPD</button><button>São dados pessoais e precisam de base legal e prazos de retenção</button><button>Podem ser guardados para sempre</button></div><p class="why">Contêm frequentemente dados pessoais.</p></div>
+</div>
+<div class="ex"><h3>Exercício prático</h3><p>Classifica 5 casos de uso (assistente interno, triagem de sinistros, pontuação de crédito, chatbot de site, resumo de reuniões) no AI Act e preenche a checklist de governance para o Projeto 3.</p><label class="chk"><input type="checkbox" data-key="ex-l4-4"> Feito</label></div>
+</article>
+
+<article class="view lesson" id="l4-5" data-group="Fase 4 · Arquitetura, governance e produção" data-title="4.5 Observabilidade e fine-tuning" data-time="45 min">
+<div class="box obj"><h3>Objetivo</h3><p>Saber o que medir numa solução de AI em produção e quando o fine-tuning faz sentido (nível de conhecimento, para decidir e explicar).</p></div>
+<h2>Observabilidade</h2>
+<p>Cada pedido deve gerar um <strong>trace</strong> com spans: pesquisa, chamada ao modelo, ferramentas. É o equivalente ao Crashlytics e ao performance monitoring que já usas em mobile, mas para a cadeia de AI.</p>
+<table><tr><th>Métrica</th><th>Porquê</th></tr>
+<tr><td>Latência p50 e p95, tempo até ao primeiro token</td><td>Experiência do utilizador</td></tr>
+<tr><td>Tokens e custo por pedido, por cliente e por funcionalidade</td><td>Controlo de orçamento e preço</td></tr>
+<tr><td>Taxa de erros, timeouts e recusas</td><td>Fiabilidade</td></tr>
+<tr><td>Feedback do utilizador e taxa de escalonamento para humano</td><td>Qualidade percebida e valor</td></tr>
+<tr><td>Resultados de evals online (amostra julgada automaticamente)</td><td>Detetar regressões e drift</td></tr></table>
+<pre><code data-lang="py">import time, logging, uuid
+log = logging.getLogger("ai")
+
+def chamar_com_trace(fn, **kwargs):
+    req_id, t0 = str(uuid.uuid4()), time.perf_counter()
+    try:
+        msg = fn(**kwargs)
+        log.info("llm_call", extra={"req_id": req_id, "model": kwargs.get("model"),
+                 "in": msg.usage.input_tokens, "out": msg.usage.output_tokens,
+                 "ms": round((time.perf_counter() - t0) * 1000)})
+        return msg
+    except Exception:
+        log.exception("llm_error", extra={"req_id": req_id})
+        raise</code></pre>
+<p>Na prática usa OpenTelemetry e uma ferramenta de tracing para LLMs (Langfuse, o tracing do Microsoft Foundry com Application Insights, ou equivalentes em GCP e AWS) em vez de logs manuais.</p>
+<h2>Fine-tuning: quando sim e quando não</h2>
+<table><tr><th>Faz sentido</th><th>Não faz sentido</th></tr>
+<tr><td>Formato ou estilo muito específico e consistente</td><td>Adicionar conhecimento que muda (usa RAG)</td></tr>
+<tr><td>Reduzir custo e latência ao passar uma tarefa estreita para um modelo mais pequeno (distillation)</td><td>Antes de esgotar prompting, RAG e evals</td></tr>
+<tr><td>Classificação ou extração de alto volume com muitos exemplos rotulados</td><td>Quando não há dados de qualidade nem evals para provar o ganho</td></tr></table>
+<p>Tipos que vais ouvir: <strong>SFT</strong> (supervised fine-tuning com pares entrada/saída), <strong>preferências</strong> (DPO: pares de resposta melhor e pior), <strong>reinforcement fine-tuning</strong> (com um avaliador que dá recompensa) e <strong>LoRA</strong> (treinar poucos parâmetros adicionais, comum em modelos open-weights). O Microsoft Foundry, o Vertex AI e o Bedrock suportam fine-tuning de alguns modelos. Custos a considerar: preparação de dados (o maior), treino, alojamento do modelo afinado e reavaliação a cada nova versão do modelo base.</p>
+<div class="box client"><h3>Explica a um cliente</h3><ul>
+<li>"Vemos em tempo real o custo, a latência e a qualidade de cada pedido."</li>
+<li>"Fine-tuning é uma otimização para mais tarde, quando tivermos volume e dados; para conhecimento atualizado usamos pesquisa nos vossos documentos."</li></ul></div>
+<div class="box pit"><h3>Erros comuns</h3><ul>
+<li>Ir para produção sem saber o custo por pedido.</li>
+<li>Propor fine-tuning para "ensinar os documentos" ao modelo.</li>
+<li>Logs com PII sem política de retenção.</li></ul></div>
+<h2>Mini-quiz</h2>
+<div class="quiz">
+<div class="q" id="q45a" data-a="1"><p class="qq">O cliente quer que o modelo "saiba" as políticas internas, que mudam todos os meses. Abordagem?</p><div class="opts"><button>Fine-tuning mensal</button><button>RAG sobre as políticas</button><button>Um prompt com todas as políticas</button></div><p class="why">Conhecimento que muda vai para retrieval.</p></div>
+<div class="q" id="q45b" data-a="2"><p class="qq">Qual o maior custo típico de um projeto de fine-tuning?</p><div class="opts"><button>GPU de treino</button><button>Licença do modelo</button><button>Preparação e rotulagem de dados de qualidade</button></div><p class="why">Dados bons são caros e decisivos.</p></div>
+<div class="q" id="q45c" data-a="0"><p class="qq">Que métrica é mais importante para a perceção de velocidade num chat?</p><div class="opts"><button>Tempo até ao primeiro token</button><button>Tempo total de resposta</button><button>Número de tokens de entrada</button></div><p class="why">Com streaming, o utilizador vê progresso logo.</p></div>
+</div>
+<div class="ex"><h3>Exercício prático</h3><p>Acrescenta tracing ao Projeto 1 (latência, tokens, custo por pedido) e cria um mini relatório semanal. Escreve um parágrafo para um cliente a explicar porque não recomendas fine-tuning nesta fase.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, pede ao assistente para acrescentar tracing ao Projeto 1, correr alguns pedidos e mostrar o relatório de latência, tokens e custo.</p><p><strong>💻 No computador:</strong> junta o código de tracing da lição ao backend, corre pedidos de teste e gera o relatório com um script.</p></div><label class="chk"><input type="checkbox" data-key="ex-l4-5"> Feito</label></div>
+</article>
+
+<article class="view lesson" id="l5-1" data-group="Fase 5 · Propostas, liderança e crescer na consultora ou empresa" data-title="5.1 Scoping e estimativas" data-time="60 min">
+<div class="box obj"><h3>Objetivo</h3><p>Fazer scoping e estimar projetos de AI com as incertezas próprias destes projetos, e definir critérios claros de passagem de PoC a produção.</p></div>
+<h2>As fases de um projeto de AI</h2>
+<svg class="diag" viewBox="0 0 760 130" role="img" aria-label="Fases">
+<rect x="10" y="35" width="170" height="60" rx="10"/><text x="95" y="60" text-anchor="middle">Discovery</text><text x="95" y="80" text-anchor="middle" font-size="11">2–3 semanas</text>
+<rect x="200" y="35" width="170" height="60" rx="10"/><text x="285" y="60" text-anchor="middle">PoC / prova de valor</text><text x="285" y="80" text-anchor="middle" font-size="11">4–6 semanas</text>
+<rect x="390" y="35" width="170" height="60" rx="10"/><text x="475" y="60" text-anchor="middle">Piloto</text><text x="475" y="80" text-anchor="middle" font-size="11">6–10 semanas</text>
+<rect x="580" y="35" width="170" height="60" rx="10"/><text x="665" y="60" text-anchor="middle">Produção e escala</text><text x="665" y="80" text-anchor="middle" font-size="11">8–12 semanas</text>
+<path class="line" d="M180 65 H200 M370 65 H390 M560 65 H580"/>
+<text x="380" y="120" text-anchor="middle" font-size="11">Cada passagem tem critérios de saída acordados com o cliente (go / no-go)</text>
+</svg>
+<p class="hint">Durações indicativas para um caso de complexidade média; ajusta ao contexto.</p>
+<h3>Discovery: as perguntas que decidem o projeto</h3>
+<ul><li><strong>Problema e valor</strong>: que processo, quem o faz hoje, volume, custo atual, qual o indicador de sucesso?</li>
+<li><strong>Dados</strong>: onde estão, em que estado, quem é o dono, que permissões, há exemplos rotulados?</li>
+<li><strong>Integrações</strong>: que sistemas o assistente tem de ler e escrever?</li>
+<li><strong>Risco</strong>: classificação no AI Act, dados pessoais, impacto de um erro.</li>
+<li><strong>Adoção</strong>: quem vai usar, onde (Teams, app, portal), quem patrocina a mudança?</li></ul>
+<h3>Critérios de saída de uma PoC</h3>
+<ul><li>Meta de qualidade num golden set acordado (por exemplo 85% de respostas corretas e 0 erros graves em 100 casos).</li>
+<li>Custo por pedido e latência dentro do orçamento.</li>
+<li>Utilizadores do piloto identificados e patrocinador comprometido.</li>
+<li>Riscos de governance avaliados e sem bloqueios.</li></ul>
+<h3>Estimar por workstreams</h3>
+<table><tr><th>Workstream (exemplo: piloto de assistente RAG)</th><th>Dias-pessoa</th></tr>
+<tr><td>Ingestão e preparação de dados</td><td>15</td></tr>
+<tr><td>Retrieval e prompts</td><td>12</td></tr>
+<tr><td>Integrações (SSO, CRM, ticketing)</td><td>15</td></tr>
+<tr><td>Interface (Teams ou app)</td><td>12</td></tr>
+<tr><td>Evals e golden set (com especialistas do cliente)</td><td>10</td></tr>
+<tr><td>Segurança, governance e AIPD</td><td>8</td></tr>
+<tr><td>Deploy, observabilidade e operação</td><td>10</td></tr>
+<tr><td>Gestão, mudança e formação</td><td>12</td></tr>
+<tr><td><strong>Subtotal</strong></td><td><strong>94</strong></td></tr>
+<tr><td>Contingência AI (25%): qualidade de dados, iterações para atingir a meta de evals</td><td>24</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>118</strong></td></tr></table>
+<p>Projetos de AI têm uma incerteza adicional: não sabes à partida quantas iterações são precisas para atingir a meta de qualidade. Torna isso explícito com contingência, fases curtas com go/no-go e pressupostos escritos ("o cliente disponibiliza 4 horas por semana de um especialista para rever respostas").</p>
+<div class="box client"><h3>Explica a um cliente</h3><ul>
+<li>"Propomos uma prova de valor curta com uma meta de qualidade acordada. Se não a atingirmos, paramos com pouco investimento."</li>
+<li>"A maior incerteza está nos dados; por isso a primeira semana é dedicada a confirmá-los."</li></ul></div>
+<div class="box pit"><h3>Erros comuns</h3><ul>
+<li>PoC sem critérios de sucesso: acaba em "ficou giro" e não avança.</li>
+<li>Estimar só o desenvolvimento e esquecer evals, governance e mudança.</li>
+<li>Não reservar tempo de especialistas do cliente.</li></ul></div>
+<h2>Mini-quiz</h2>
+<div class="quiz">
+<div class="q" id="q51a" data-a="1"><p class="qq">Qual o elemento mais importante de uma PoC de AI?</p><div class="opts"><button>Uma demo bonita</button><button>Critérios de sucesso mensuráveis acordados antes de começar</button><button>Usar o modelo mais recente</button></div><p class="why">Sem critérios, não há decisão de avançar.</p></div>
+<div class="q" id="q51b" data-a="2"><p class="qq">Porque incluir contingência específica em projetos de AI?</p><div class="opts"><button>Porque os modelos são caros</button><button>Por regra da empresa</button><button>Porque o número de iterações para atingir a meta de qualidade é incerto</button></div><p class="why">É a incerteza característica destes projetos.</p></div>
+<div class="q" id="q51c" data-a="0"><p class="qq">Que pressuposto deve constar quase sempre na proposta?</p><div class="opts"><button>Disponibilidade de especialistas do cliente para rever respostas e validar dados</button><button>Que o modelo nunca muda</button><button>Que não haverá dados pessoais</button></div><p class="why">Sem especialistas não há golden set nem aceitação.</p></div>
+</div>
+<div class="ex"><h3>Exercício prático</h3><p>Faz o scoping do Projeto 3: perguntas de discovery respondidas, critérios de saída da PoC e uma estimativa por workstreams com pressupostos e contingência.</p><label class="chk"><input type="checkbox" data-key="ex-l5-1"> Feito</label></div>
+</article>
+
+<article class="view lesson" id="l5-2" data-group="Fase 5 · Propostas, liderança e crescer na consultora ou empresa" data-title="5.2 Business case e ROI" data-time="60 min">
+<div class="box obj"><h3>Objetivo</h3><p>Construir um business case honesto de PoC a produção: benefícios, custos totais, payback e ROI, e saber quando o caso não fecha.</p></div>
+<h2>A fórmula</h2>
+<ul><li><strong>Benefício anual</strong> = horas poupadas × custo por hora + receita adicional + custo de erros evitado.</li>
+<li><strong>Custo total</strong> = investimento inicial (discovery, PoC, piloto, produção) + custo anual de operação (modelos, cloud, suporte, evals contínuos, licenças).</li>
+<li><strong>Payback</strong> = investimento inicial / (benefício anual − custo anual de operação).</li>
+<li><strong>ROI a 3 anos</strong> = (benefícios em 3 anos − custos em 3 anos) / custos em 3 anos.</li></ul>
+<h3>Exemplo trabalhado: triagem de emails de uma seguradora</h3>
+<table><tr><th>Item</th><th>Valor</th></tr>
+<tr><td>Volume</td><td>60 000 emails por ano, 6 minutos cada → 6 000 horas</td></tr>
+<tr><td>Com AI</td><td>70% assistidos a 2 min (1 400 h) + 30% manuais a 6 min (1 800 h) = 3 200 horas</td></tr>
+<tr><td>Horas poupadas</td><td>2 800 horas × 30 €/h = <strong>84 000 €/ano</strong></td></tr>
+<tr><td>Investimento inicial</td><td>90 000 €</td></tr>
+<tr><td>Operação anual</td><td>Modelos 3 000 € + cloud 12 000 € + suporte e evals 25 000 € = <strong>40 000 €/ano</strong></td></tr>
+<tr><td>Payback</td><td>90 000 / (84 000 − 40 000) ≈ <strong>2,0 anos</strong></td></tr>
+<tr><td>ROI a 3 anos</td><td>(252 000 − 210 000) / 210 000 = <strong>20%</strong></td></tr></table>
+<p>Valores ilustrativos. Leitura: o caso é positivo mas marginal. Como tech lead, as alavancas são: aumentar a taxa de automação (melhor qualidade nos evals), juntar casos de uso na mesma plataforma (partilhar o investimento), reduzir custo de operação (modelo mais pequeno) ou escolher um processo com mais volume. Também vale a pena juntar benefícios não financeiros com métrica: tempo de resposta ao cliente, satisfação, conformidade.</p>
+<h3>Regras de um business case credível</h3>
+<ul><li>Números de base medidos com o cliente, não assumidos.</li>
+<li>Cenários pessimista, base e otimista.</li>
+<li>Horas poupadas só contam como valor se forem realocadas ou evitarem contratações: diz isso explicitamente.</li>
+<li>Inclui o custo de operação contínua; é o que mais se esquece.</li></ul>
+<div class="box client"><h3>Explica a um cliente</h3><ul>
+<li>"No cenário base o investimento paga-se em cerca de 2 anos; o piloto vai medir a taxa real de automação, que é a variável que mais pesa."</li>
+<li>"Se juntarmos o segundo caso de uso na mesma plataforma, o retorno melhora porque partilhamos o custo inicial."</li></ul></div>
+<div class="box pit"><h3>Erros comuns</h3><ul>
+<li>Contar 100% das horas como poupança.</li>
+<li>Ignorar a curva de adoção (nos primeiros meses o uso é menor).</li>
+<li>Business case feito para justificar uma decisão já tomada.</li></ul></div>
+<h2>Mini-quiz</h2>
+<div class="quiz">
+<div class="q" id="q52a" data-a="2"><p class="qq">Benefício anual 100 k€, operação 40 k€/ano, investimento 120 k€. Payback?</p><div class="opts"><button>1,2 anos</button><button>3 anos</button><button>2 anos</button></div><p class="why">120 / (100 − 40) = 2 anos.</p></div>
+<div class="q" id="q52b" data-a="0"><p class="qq">Qual a variável que mais pesa no exemplo da triagem?</p><div class="opts"><button>A taxa de automação (percentagem de emails assistidos)</button><button>O preço do modelo</button><button>O custo do Azure AI Search</button></div><p class="why">Mexe diretamente nas horas poupadas.</p></div>
+<div class="q" id="q52c" data-a="1"><p class="qq">Que custo é mais esquecido?</p><div class="opts"><button>O da PoC</button><button>A operação contínua: suporte, evals, monitorização e atualização de modelos</button><button>O da discovery</button></div><p class="why">Uma solução de AI precisa de cuidado depois do go-live.</p></div>
+</div>
+<div class="ex"><h3>Exercício prático</h3><p>Constrói o business case do Projeto 3 numa folha de cálculo com três cenários, payback e ROI a 3 anos, e escreve as 3 alavancas para melhorar o caso.</p><label class="chk"><input type="checkbox" data-key="ex-l5-2"> Feito</label></div>
+</article>
+
+<article class="view lesson" id="l5-3" data-group="Fase 5 · Propostas, liderança e crescer na consultora ou empresa" data-title="5.3 Propostas e venda de AI" data-time="45 min">
+<div class="box obj"><h3>Objetivo</h3><p>Escrever propostas de AI que ganham, preparar demos que convencem e responder às objeções mais frequentes.</p></div>
+<h2>Estrutura de uma proposta</h2>
+<ol><li><strong>Contexto e problema</strong> nas palavras do cliente, com os números da discovery.</li>
+<li><strong>Objetivos e métricas de sucesso</strong>.</li>
+<li><strong>Abordagem</strong>: fases com go/no-go, arquitetura de alto nível e porquê.</li>
+<li><strong>Âmbito</strong>: o que está incluído e, igualmente importante, o que não está.</li>
+<li><strong>Equipa e governance</strong>: papéis, envolvimento do cliente, rituais.</li>
+<li><strong>Riscos e mitigação</strong>: dados, qualidade, adoção, regulação.</li>
+<li><strong>Investimento</strong>: por fase; modelos de preço (tempo e materiais, preço fixo por fase; modelos por resultado só com métricas muito bem definidas).</li>
+<li><strong>Próximos passos</strong> e datas.</li></ol>
+<h3>Guião de demo de 10 minutos</h3>
+<table><tr><th>Minutos</th><th>O quê</th></tr>
+<tr><td>0–1</td><td>O problema com um caso real do cliente (anonimizado)</td></tr>
+<tr><td>1–5</td><td>A demo: caso feliz, caso difícil e um caso em que o sistema diz "não sei" ou escala para humano</td></tr>
+<tr><td>5–7</td><td>Os números: resultados dos evals, custo por pedido, latência</td></tr>
+<tr><td>7–9</td><td>Arquitetura e segurança numa imagem</td></tr>
+<tr><td>9–10</td><td>Próximo passo e decisão pedida</td></tr></table>
+<h3>Objeções e respostas</h3>
+<table><tr><th>Objeção</th><th>Resposta</th></tr>
+<tr><td>"E as alucinações?"</td><td>Mostrar os evals, as citações e o fluxo de escalonamento para humano.</td></tr>
+<tr><td>"Os nossos dados vão treinar o modelo?"</td><td>Contratos enterprise e configuração na subscrição do cliente, região UE; mostrar o que diz o contrato.</td></tr>
+<tr><td>"Já experimentámos o ChatGPT e não chegou."</td><td>A diferença está nos dados, integrações e testes; a PoC mede isso com uma meta.</td></tr>
+<tr><td>"Isto vai ficar caro."</td><td>Custo por pedido estimado e business case com cenários.</td></tr>
+<tr><td>"E o AI Act?"</td><td>Classificação do caso e checklist de governance desde a discovery.</td></tr></table>
+<div class="box client"><h3>Explica a um cliente</h3><ul>
+<li>"Propomos começar pequeno, medir e só depois escalar."</li>
+<li>"Mostramos-vos também onde o sistema falha, para decidirem com informação."</li></ul></div>
+<div class="box pit"><h3>Erros comuns</h3><ul>
+<li>Demos que só mostram o caso feliz.</li>
+<li>Propostas centradas na tecnologia e não no problema.</li>
+<li>Âmbito sem exclusões claras.</li></ul></div>
+<h2>Mini-quiz</h2>
+<div class="quiz">
+<div class="q" id="q53a" data-a="0"><p class="qq">Porque mostrar um caso de falha numa demo?</p><div class="opts"><button>Gera confiança e mostra que o sistema sabe escalar quando não sabe</button><button>Para baixar expectativas de preço</button><button>Não se deve mostrar</button></div><p class="why">Decisores experientes desconfiam de demos perfeitas.</p></div>
+<div class="q" id="q53b" data-a="1"><p class="qq">Que secção de uma proposta mais evita conflitos futuros?</p><div class="opts"><button>A biografia da equipa</button><button>Âmbito com exclusões claras e pressupostos</button><button>O resumo executivo</button></div><p class="why">O que não está incluído é o que costuma gerar discussões.</p></div>
+<div class="q" id="q53c" data-a="2"><p class="qq">Quando considerar preço por resultado?</p><div class="opts"><button>Sempre, ganha mais negócios</button><button>Nunca</button><button>Só com métricas e linha de base muito bem definidas e controláveis</button></div><p class="why">Sem métricas claras, o risco fica todo do teu lado.</p></div>
+</div>
+<div class="ex"><h3>Exercício prático</h3><p>Escreve a proposta do Projeto 3 com as 8 secções (máximo 4 páginas) e o guião da demo de 10 minutos. Ensaia a demo uma vez e cronometra.</p><label class="chk"><input type="checkbox" data-key="ex-l5-3"> Feito</label></div>
+</article>
+
+<article class="view lesson" id="l5-4" data-group="Fase 5 · Propostas, liderança e crescer na consultora ou empresa" data-title="5.4 Liderar uma equipa de AI e crescer na consultora ou empresa" data-time="45 min">
+<div class="box obj"><h3>Objetivo</h3><p>Saber montar e liderar uma pequena equipa de AI, rever o trabalho técnico com credibilidade e construir o caminho para tech lead de AI ou AI Lead dentro de uma consultora ou empresa.</p></div>
+<h2>A equipa típica de um piloto</h2>
+<table><tr><th>Papel</th><th>Responsabilidade</th></tr>
+<tr><td>Tech lead de AI (tu)</td><td>Arquitetura, decisões, revisão de código e de evals, relação técnica com o cliente</td></tr>
+<tr><td>AI engineer(s)</td><td>Retrieval, prompts, agentes, ferramentas, evals</td></tr>
+<tr><td>Engenheiro de dados</td><td>Ingestão, qualidade e permissões dos dados</td></tr>
+<tr><td>Full-stack ou mobile</td><td>Interface, integrações, streaming</td></tr>
+<tr><td>Especialista do negócio (cliente)</td><td>Golden set, revisão de respostas, aceitação</td></tr>
+<tr><td>Risk / Legal (sob pedido)</td><td>AI Act, RGPD, AIPD</td></tr></table>
+<h3>Rituais que funcionam</h3>
+<ul><li><strong>Revisão semanal de evals</strong>: números, casos que pioraram, próxima categoria de erro a atacar.</li>
+<li><strong>Sessão de análise de erros</strong> com o especialista do cliente, de 2 em 2 semanas.</li>
+<li><strong>ADRs</strong> para decisões de arquitetura, revistos por ti.</li>
+<li><strong>Checklist de pull request de AI</strong>: evals correram? custo por pedido mudou? há novas ferramentas e com que permissões? dados pessoais em logs?</li>
+<li>Rever código gerado por AI com o mesmo rigor que código humano: testes, segurança, simplicidade.</li></ul>
+<h2>Crescer dentro de uma consultora ou empresa</h2>
+<p>A maioria das consultoras e grandes empresas tem hoje ofertas ou equipas de GenAI, Agentic AI e AI &amp; Data. O objetivo é tornares-te uma referência técnica de AI na tua área e ligares-te a essas iniciativas.</p>
+<ol><li><strong>Liga-te à prática de AI</strong>: identifica quem lidera AI &amp; Data, GenAI e Agentic AI na tua organização e oferece-te para apoiar propostas, PoCs e revisões técnicas.</li>
+<li><strong>Usa o trabalho real como portefólio</strong>: cada projeto, acelerador ou PoC torna-se um caso anonimizado (problema, arquitetura, evals, resultados, lições). Respeita sempre as regras de confidencialidade.</li>
+<li><strong>Ganha visibilidade</strong>: demos curtas, sessões de partilha e talks internas; escreve notas reutilizáveis (templates de ADR, checklist de governance, harness de evals).</li>
+<li><strong>Credibilidade técnica</strong>: os 3 projetos deste curso e as certificações Azure.</li>
+<li><strong>Pede responsabilidade</strong>: liderar tecnicamente uma entrega de AI com uma pequena equipa, com resultado medido.</li>
+<li><strong>Caminho para uma posição sénior de liderança ou AI Lead</strong>: entregas de AI em produção, propostas ganhas com a tua contribuição, pessoas que desenvolveste e visibilidade junto da liderança.</li></ol>
+<div class="box"><h3>A tua narrativa (para avaliações e conversas com a liderança)</h3><p>"Sou tech manager / tech lead com experiência a entregar software em produção e a liderar equipas e clientes. Nos últimos meses especializei-me em levar AI a produção: RAG, agentes com MCP, evals e governance. Entreguei X e quero liderar a componente técnica das próximas entregas de AI da nossa área."</p></div>
+<div class="box client"><h3>Explica a um cliente (e à liderança)</h3><ul>
+<li>"Consigo desenhar a solução, rever o trabalho técnico da equipa e explicar o retorno ao negócio."</li>
+<li>"Medimos a qualidade com evals desde o primeiro dia; é isso que permite passar de PoC a produção."</li></ul></div>
+<div class="box pit"><h3>Erros comuns</h3><ul>
+<li>Ficar só na gestão e perder o contacto com o código e os evals.</li>
+<li>Construir em silêncio: sem demos e partilha, o trabalho não conta para a progressão.</li>
+<li>Partilhar internamente material de cliente sem anonimizar.</li></ul></div>
+<h2>Mini-quiz</h2>
+<div class="quiz">
+<div class="q" id="q54a" data-a="1"><p class="qq">Qual o ritual com mais impacto na qualidade de um piloto de AI?</p><div class="opts"><button>Daily stand-up mais longo</button><button>Revisão semanal de evals e análise de erros com o especialista do cliente</button><button>Relatório mensal à liderança</button></div><p class="why">É onde se decide o que melhorar com base em dados.</p></div>
+<div class="q" id="q54b" data-a="2"><p class="qq">Como transformar trabalho de cliente em portefólio interno?</p><div class="opts"><button>Partilhar o repositório do cliente</button><button>Não é possível</button><button>Casos anonimizados com problema, arquitetura, evals, resultados e lições</button></div><p class="why">Mostra competência sem violar confidencialidade.</p></div>
+<div class="q" id="q54c" data-a="0"><p class="qq">O que mais distingue um tech lead de AI híbrido?</p><div class="opts"><button>Rever trabalho técnico com credibilidade e explicar o valor ao negócio</button><button>Escrever todo o código sozinho</button><button>Conhecer todos os frameworks</button></div><p class="why">É a combinação das duas metades.</p></div>
+</div>
+<div class="ex"><h3>Exercício prático</h3><p>Escreve a tua narrativa em 5 frases, identifica 2 pessoas da área de AI da tua organização com quem falar e agenda uma demo interna de 15 minutos de um dos teus projetos.</p><label class="chk"><input type="checkbox" data-key="ex-l5-4"> Feito</label></div>
+</article>
+<article class="view" id="p1" data-group="Projetos" data-title="Projeto 1 · Assistente RAG com cliente iOS">
+<div class="box obj"><h3>Resumo</h3><p>Fase 2 (semanas 5–9). Um assistente que responde sobre documentos públicos reais de uma empresa (FAQs, regulamentos), com backend Python, Supabase + pgvector (ou Azure AI Search), citações e uma app SwiftUI com streaming. Lições de apoio: 1.3, 1.4, 2.1, 2.2, 2.3.</p></div>
+<p>Escolhe um tema que te ajude a vender internamente, por exemplo documentação de produtos financeiros ou de seguros. Usa só dados públicos ou inventados.</p>
+<h2>Marco 1 · Dados e ingestão</h2>
+<label class="chk"><input type="checkbox" data-key="p1-m1-1"> Escolher e descarregar 30 a 100 documentos públicos</label>
+<label class="chk"><input type="checkbox" data-key="p1-m1-2"> Script de chunking por secções com título e metadados</label>
+<label class="chk"><input type="checkbox" data-key="p1-m1-3"> Tabela chunks com embeddings e índices HNSW e GIN</label>
+<h2>Marco 2 · Pesquisa e resposta</h2>
+<label class="chk"><input type="checkbox" data-key="p1-m2-1"> Pesquisa híbrida com RRF</label>
+<label class="chk"><input type="checkbox" data-key="p1-m2-2"> Resposta estruturada com fontes e campo tem_informacao</label>
+<label class="chk"><input type="checkbox" data-key="p1-m2-3"> Endpoint FastAPI /perguntar e /stream</label>
+<h2>Marco 3 · App iOS</h2>
+<label class="chk"><input type="checkbox" data-key="p1-m3-1"> Ecrã de chat SwiftUI com streaming SSE</label>
+<label class="chk"><input type="checkbox" data-key="p1-m3-2"> Fontes clicáveis que mostram a passagem original</label>
+<label class="chk"><input type="checkbox" data-key="p1-m3-3"> Chave do modelo só no backend; autenticação simples</label>
+<h2>Marco 4 · Medição e entrega</h2>
+<label class="chk"><input type="checkbox" data-key="p1-m4-1"> 30 perguntas com resposta esperada e taxa de acerto medida</label>
+<label class="chk"><input type="checkbox" data-key="p1-m4-2"> Custo médio por pergunta e latência p50/p95</label>
+<label class="chk"><input type="checkbox" data-key="p1-m4-3"> README com diagrama, decisões (ADRs) e demo em vídeo de 2 minutos</label>
+<div class="box deploy"><h3>Deploy</h3><p>O deploy deste projeto (backend, base de dados, serviço na cloud) pode ser feito por um assistente de AI, sempre com a tua aprovação: pede-lhe o plano, revê-o e aprova cada passo antes de ele publicar ou criar recursos. Usa só dados públicos ou inventados e nunca partilhes chaves em chats ou no Git.</p></div>
+<div class="box obj"><h3>Concluído quando</h3><p>O assistente responde com citações, diz que não sabe fora de âmbito, tem métricas de acerto, custo e latência, e a demo está pronta para mostrar a um colega.</p></div>
+</article>
+<article class="view" id="p2" data-group="Projetos" data-title="Projeto 2 · Agente MCP e harness de evals">
+<div class="box obj"><h3>Resumo</h3><p>Fase 3 (semanas 10–15). Um servidor MCP com 3 a 5 ferramentas sobre os dados do Projeto 1 e uma fonte simulada (CRM ou ticketing), um agente que resolve pedidos de vários passos e um harness de evals que compara versões. Lições de apoio: 3.1 a 3.4 e 4.3.</p></div>
+<h2>Marco 1 · Servidor MCP</h2>
+<label class="chk"><input type="checkbox" data-key="p2-m1-1"> Ferramentas: pesquisar documentos, obter documento, consultar cliente simulado, abrir ticket</label>
+<label class="chk"><input type="checkbox" data-key="p2-m1-2"> Docstrings claras e erros úteis (ToolError)</label>
+<label class="chk"><input type="checkbox" data-key="p2-m1-3"> Ligado a um cliente MCP (Claude Desktop, Cursor ou a app iOS)</label>
+<h2>Marco 2 · Agente</h2>
+<label class="chk"><input type="checkbox" data-key="p2-m2-1"> Ciclo com limite de passos e orçamento de tokens</label>
+<label class="chk"><input type="checkbox" data-key="p2-m2-2"> Confirmação humana antes de abrir tickets</label>
+<label class="chk"><input type="checkbox" data-key="p2-m2-3"> Traces de cada passo guardados</label>
+<h2>Marco 3 · Evals</h2>
+<label class="chk"><input type="checkbox" data-key="p2-m3-1"> 50 casos com categorias (incluindo fora de âmbito e casos com várias ferramentas)</label>
+<label class="chk"><input type="checkbox" data-key="p2-m3-2"> Análise de erros com taxonomia e contagens</label>
+<label class="chk"><input type="checkbox" data-key="p2-m3-3"> Juiz LLM validado contra as tuas anotações</label>
+<label class="chk"><input type="checkbox" data-key="p2-m3-4"> Comparação de duas versões com lista de casos que pioraram</label>
+<h2>Marco 4 · Segurança</h2>
+<label class="chk"><input type="checkbox" data-key="p2-m4-1"> 10 tentativas de prompt injection documentadas</label>
+<label class="chk"><input type="checkbox" data-key="p2-m4-2"> 2 controlos implementados em código e teste repetido</label>
+<div class="box deploy"><h3>Deploy</h3><p>O deploy deste projeto (backend, base de dados, serviço na cloud) pode ser feito por um assistente de AI, sempre com a tua aprovação: pede-lhe o plano, revê-o e aprova cada passo antes de ele publicar ou criar recursos. Usa só dados públicos ou inventados e nunca partilhes chaves em chats ou no Git.</p></div>
+<div class="box obj"><h3>Concluído quando</h3><p>Corres os evals com um comando, sabes explicar onde o agente falha e porquê, e tens um relatório de antes e depois para mostrar.</p></div>
+</article>
+<article class="view" id="p3" data-group="Projetos" data-title="Projeto 3 · Caso de cliente ponta a ponta">
+<div class="box obj"><h3>Resumo</h3><p>Fases 4 e 5 (semanas 16–26). Transforma os Projetos 1 e 2 num caso de cliente completo, reutilizável em propostas: proposta, arquitetura, estimativa, evals e plano de produção com business case. Usa um cliente fictício ou um caso interno anonimizado. Lições de apoio: 4.1 a 4.5 e 5.1 a 5.4.</p></div>
+<h2>Marco 1 · Proposta</h2>
+<label class="chk"><input type="checkbox" data-key="p3-m1-1"> Contexto, problema e métricas de sucesso</label>
+<label class="chk"><input type="checkbox" data-key="p3-m1-2"> Abordagem por fases com go/no-go</label>
+<label class="chk"><input type="checkbox" data-key="p3-m1-3"> Âmbito com exclusões, equipa, riscos e investimento por fase</label>
+<h2>Marco 2 · Arquitetura</h2>
+<label class="chk"><input type="checkbox" data-key="p3-m2-1"> Diagrama na Azure com alternativas em GCP e AWS</label>
+<label class="chk"><input type="checkbox" data-key="p3-m2-2"> 3 ADRs (padrão, pesquisa, modelo) com trade-offs de custo e latência</label>
+<label class="chk"><input type="checkbox" data-key="p3-m2-3"> Checklist de governance: AI Act, RGPD, AIPD, transparência</label>
+<h2>Marco 3 · Estimativa</h2>
+<label class="chk"><input type="checkbox" data-key="p3-m3-1"> Estimativa por workstreams com pressupostos</label>
+<label class="chk"><input type="checkbox" data-key="p3-m3-2"> Contingência AI justificada</label>
+<label class="chk"><input type="checkbox" data-key="p3-m3-3"> Plano de equipa e rituais</label>
+<h2>Marco 4 · Evals e qualidade</h2>
+<label class="chk"><input type="checkbox" data-key="p3-m4-1"> Critérios de aceitação acordados (meta e casos críticos)</label>
+<label class="chk"><input type="checkbox" data-key="p3-m4-2"> Resultados dos Projetos 1 e 2 contra esses critérios</label>
+<label class="chk"><input type="checkbox" data-key="p3-m4-3"> O que falta para produção</label>
+<h2>Marco 5 · Plano de produção e business case</h2>
+<label class="chk"><input type="checkbox" data-key="p3-m5-1"> Deploy, observabilidade, operação e suporte</label>
+<label class="chk"><input type="checkbox" data-key="p3-m5-2"> Business case com 3 cenários, payback e ROI a 3 anos</label>
+<label class="chk"><input type="checkbox" data-key="p3-m5-3"> Pitch de 5 slides e demo de 10 minutos ensaiada</label>
+<label class="chk"><input type="checkbox" data-key="p3-m5-4"> Apresentação numa sessão interna da tua equipa ou organização</label>
+<div class="box deploy"><h3>Deploy</h3><p>O deploy deste projeto (backend, base de dados, serviço na cloud) pode ser feito por um assistente de AI, sempre com a tua aprovação: pede-lhe o plano, revê-o e aprova cada passo antes de ele publicar ou criar recursos. Usa só dados públicos ou inventados e nunca partilhes chaves em chats ou no Git.</p></div>
+<div class="box obj"><h3>Concluído quando</h3><p>O dossiê tem as cinco peças, pode ser mostrado a um cliente ou à liderança, e já o apresentaste internamente.</p></div>
+</article>
+<article class="view" id="certs" data-group="Certificações" data-title="Certificações recomendadas">
+<p>Por ordem realista para um perfil Azure primeiro, com largura em GCP e AWS. Nomes e códigos confirmados nas páginas oficiais a 12 dez 2026. Os percursos de preparação gratuitos estão na secção de preparação de cada página.</p>
+<table><tr><th>#</th><th>Certificação</th><th>Quando</th><th>O que cobre</th></tr>
+<tr><td>1</td><td><a href="https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-fundamentals/" target="_blank" rel="noopener">Microsoft Certified: Azure AI Fundamentals</a> · <a href="https://learn.microsoft.com/en-us/credentials/certifications/exams/ai-901/" target="_blank" rel="noopener">exame AI-901</a> · <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-901" target="_blank" rel="noopener">guia de estudo</a></td><td>Fase 1</td><td>Conceitos de AI e de AI generativa e os serviços de AI da Azure; pede noções de Python. O AI-901 substituiu o AI-900, retirado a 30 jun 2026.</td></tr>
+<tr><td>2</td><td><a href="https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-apps-and-agents-developer-associate/" target="_blank" rel="noopener">Microsoft Certified: Azure AI Apps and Agents Developer Associate</a> · <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/AI-103" target="_blank" rel="noopener">guia do exame AI-103</a></td><td>Fases 3 e 4 (a principal)</td><td>Planear e gerir soluções Azure AI; implementar soluções generativas e agênticas no Microsoft Foundry com Python; visão computacional, análise de texto e extração de informação. Na prática substitui o antigo AI-102, retirado a 30 jun 2026.</td></tr>
+<tr><td>3</td><td><a href="https://cloud.google.com/learn/certification/generative-ai-leader" target="_blank" rel="noopener">Google Cloud Generative AI Leader</a></td><td>Fase 4</td><td>Visão de negócio: fundamentos de AI generativa, ofertas de AI da Google Cloud e adoção responsável. Para qualquer função, sem exigir prática técnica.</td></tr>
+<tr><td>4</td><td><a href="https://aws.amazon.com/certification/certified-ai-practitioner/" target="_blank" rel="noopener">AWS Certified AI Practitioner (AIF-C01)</a></td><td>Fase 4 ou 5</td><td>Fundamentos de AI, ML e AI generativa e serviços AWS. Nível foundational, 65 perguntas, 90 minutos, 100 USD.</td></tr>
+<tr><td>5</td><td><a href="https://learn.microsoft.com/en-us/credentials/certifications/azure-solutions-architect/" target="_blank" rel="noopener">Microsoft Certified: Azure Solutions Architect Expert</a> · <a href="https://learn.microsoft.com/en-us/credentials/certifications/exams/az-305/" target="_blank" rel="noopener">exame AZ-305</a> · <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-305" target="_blank" rel="noopener">guia de estudo</a></td><td>Opcional, depois do curso</td><td>Desenho de soluções Azure: identidade, governança, monitorização, dados, continuidade de negócio e infraestrutura, alinhado com o Well-Architected Framework.</td></tr></table>
+<p class="hint">Opcionais para mais profundidade técnica noutras clouds: <a href="https://cloud.google.com/learn/certification/machine-learning-engineer" target="_blank" rel="noopener">Google Cloud Professional Machine Learning Engineer</a> e <a href="https://aws.amazon.com/certification/certified-generative-ai-developer-professional/" target="_blank" rel="noopener">AWS Certified Generative AI Developer – Professional (AIP-C01)</a>, com 75 perguntas, 180 minutos e 300 USD. Preços e formatos mudam: confirma na página antes de marcar.</p>
+<h2>Estado</h2>
+<label class="chk"><input type="checkbox" data-key="cert-ai901"> AI-901 · Azure AI Fundamentals</label>
+<label class="chk"><input type="checkbox" data-key="cert-ai103"> AI-103 · Azure AI Apps and Agents Developer Associate</label>
+<label class="chk"><input type="checkbox" data-key="cert-gcpgal"> Google Cloud Generative AI Leader</label>
+<label class="chk"><input type="checkbox" data-key="cert-aif"> AWS AIF-C01 · AI Practitioner</label>
+<label class="chk"><input type="checkbox" data-key="cert-az305"> AZ-305 · Azure Solutions Architect Expert (opcional)</label>
+</article>
+<article class="view" id="flash" data-group="De tudo um pouco" data-title="12 conceitos em flashcards">
+<p>Os 12 conceitos que deves conseguir explicar a um cliente em 1 minuto. Toca num cartão para ver a explicação; marca "Sei explicar" quando o conseguires fazer sem olhar.</p>
+<div class="cards">
+<div class="card"><div class="front">1. Como funciona um LLM</div><div class="back">Prevê o próximo token a partir do contexto. Por isso é ótimo a gerar texto, não sabe nada depois do treino nem dos vossos dados privados, e pode produzir texto plausível mas errado. A temperatura e o esforço de raciocínio controlam variedade e profundidade.</div><label class="chk"><input type="checkbox" data-key="flash-1"> Sei explicar</label></div>
+<div class="card"><div class="front">2. Prompting, outputs estruturados e tool use</div><div class="back">O prompt é a especificação do comportamento, versionada e testada. Outputs estruturados devolvem dados validados por schema. Tool use deixa o modelo pedir funções que o nosso código executa com permissões controladas.</div><label class="chk"><input type="checkbox" data-key="flash-2"> Sei explicar</label></div>
+<div class="card"><div class="front">3. Embeddings, pesquisa vetorial e RAG</div><div class="back">Embeddings representam significado como vetores; a pesquisa vetorial encontra textos parecidos. RAG junta os trechos certos dos documentos do cliente à pergunta, com citações. Pesquisa híbrida junta texto exato e significado.</div><label class="chk"><input type="checkbox" data-key="flash-3"> Sei explicar</label></div>
+<div class="card"><div class="front">4. Agentes, workflows e MCP</div><div class="back">Workflows seguem passos definidos; agentes escolhem passos e ferramentas em ciclo. Usa-se o mais simples que resolve. O MCP é um padrão aberto para ligar ferramentas e dados a qualquer cliente de AI.</div><label class="chk"><input type="checkbox" data-key="flash-4"> Sei explicar</label></div>
+<div class="card"><div class="front">5. Evals</div><div class="back">Testes de qualidade: golden set acordado, verificações em código, juízes LLM validados contra humanos e revisão de especialistas. São o critério de aceitação e a forma de detetar regressões.</div><label class="chk"><input type="checkbox" data-key="flash-5"> Sei explicar</label></div>
+<div class="card"><div class="front">6. Escolha de modelo e trade-offs</div><div class="back">Equilibrar qualidade, custo por pedido e latência. Começar pelo modelo mais pequeno que passa nos evals; usar routing, caching e streaming. Ter em conta região e residência de dados.</div><label class="chk"><input type="checkbox" data-key="flash-6"> Sei explicar</label></div>
+<div class="card"><div class="front">7. Build vs buy</div><div class="back">Comprar (Copilot e similares) para casos genéricos; plataforma da cloud para dados próprios e integrações moderadas; à medida quando é diferenciador ou exige integração profunda e UX própria.</div><label class="chk"><input type="checkbox" data-key="flash-7"> Sei explicar</label></div>
+<div class="card"><div class="front">8. Fine-tuning</div><div class="back">Útil para formato e estilo consistentes ou para passar uma tarefa estreita para um modelo mais pequeno. Não serve para conhecimento que muda (isso é RAG). Exige dados de qualidade e evals.</div><label class="chk"><input type="checkbox" data-key="flash-8"> Sei explicar</label></div>
+<div class="card"><div class="front">9. Cloud: Foundry, Vertex AI e Bedrock</div><div class="back">As três oferecem modelos geridos, agentes, pesquisa, guardrails e identidade. Azure: Foundry, AI Search, Content Safety, Entra ID. GCP: Vertex AI, Vertex AI Search, Model Armor. AWS: Bedrock, Knowledge Bases, Guardrails.</div><label class="chk"><input type="checkbox" data-key="flash-9"> Sei explicar</label></div>
+<div class="card"><div class="front">10. Segurança</div><div class="back">Prompt injection não se resolve só com prompts: limitar permissões, cortar a tríade letal, confirmação humana para ações sensíveis, autorização na camada de dados e minimização de PII.</div><label class="chk"><input type="checkbox" data-key="flash-10"> Sei explicar</label></div>
+<div class="card"><div class="front">11. Governance: EU AI Act e RGPD</div><div class="back">Classificar o risco (proibido, alto, transparência, mínimo), saber quem é fornecedor ou deployer, cumprir transparência desde ago 2026; alto risco adiado para dez 2027 e ago 2028. RGPD: base legal, minimização, AIPD, DPA, regiões, retenção.</div><label class="chk"><input type="checkbox" data-key="flash-11"> Sei explicar</label></div>
+<div class="card"><div class="front">12. De PoC a produção</div><div class="back">Critérios de saída acordados, evals contínuos, observabilidade de custo e latência, plano de operação e suporte, adoção pelos utilizadores e business case com payback e ROI.</div><label class="chk"><input type="checkbox" data-key="flash-12"> Sei explicar</label></div>
+</div>
+</article>
+
+</main>
+</div>
+<script>
+(function(){
+ "use strict";
+ var KEY = "curso-fde-v1";
+ var state = {checks:{}, quiz:{}, last:null, theme:null};
+ function load(){ try{ var s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s && typeof s === "object"){ state.checks = s.checks || {}; state.quiz = s.quiz || {}; state.last = s.last || null; state.theme = s.theme || null; } }catch(e){} }
+ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+ load();
+
+ // Theme
+ function applyTheme(){
+  var t = state.theme;
+  if(!t){ t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light"; }
+  document.documentElement.setAttribute("data-theme", t);
+ }
+ applyTheme();
+ document.getElementById("themeBtn").addEventListener("click", function(){
+  var cur = document.documentElement.getAttribute("data-theme");
+  state.theme = cur === "dark" ? "light" : "dark"; save(); applyTheme();
+ });
+
+ // Views and nav
+ var views = Array.prototype.slice.call(document.querySelectorAll("article.view"));
+ var side = document.getElementById("side");
+ var links = {};
+ var lastGroup = null;
+ views.forEach(function(v){
+  var g = v.getAttribute("data-group") || "";
+  if(g !== lastGroup){ var h = document.createElement("h4"); h.textContent = g; side.appendChild(h); lastGroup = g; }
+  var a = document.createElement("a");
+  a.href = "#" + v.id;
+  var m = document.createElement("span"); m.className = "mark"; a.appendChild(m);
+  var t = document.createElement("span"); t.textContent = v.getAttribute("data-title"); a.appendChild(t);
+  side.appendChild(a);
+  links[v.id] = a;
+  // header
+  if(!v.querySelector("h1")){
+   var h1 = document.createElement("h1"); h1.textContent = v.getAttribute("data-title");
+   v.insertBefore(h1, v.firstChild);
+   var meta = document.createElement("div"); meta.className = "meta";
+   var parts = [g];
+   if(v.getAttribute("data-time")){ parts.push("Tempo estimado: " + v.getAttribute("data-time")); }
+   meta.textContent = parts.join(" · ");
+   h1.parentNode.insertBefore(meta, h1.nextSibling);
+  }
+ });
+ views.forEach(function(v, i){
+  var nb = document.createElement("div"); nb.className = "navbtns";
+  if(i > 0){ var p = document.createElement("button"); p.textContent = "← " + views[i-1].getAttribute("data-title"); p.addEventListener("click", function(){ go(views[i-1].id); }); nb.appendChild(p); } else { nb.appendChild(document.createElement("span")); }
+  if(i < views.length - 1){ var n = document.createElement("button"); n.className = "primary"; n.textContent = views[i+1].getAttribute("data-title") + " →"; n.addEventListener("click", function(){ go(views[i+1].id); }); nb.appendChild(n); }
+  v.appendChild(nb);
+ });
+
+ function show(id){
+  var target = document.getElementById(id);
+  if(!target || target.tagName !== "ARTICLE"){ target = views[0]; }
+  views.forEach(function(v){ v.classList.toggle("on", v === target); });
+  Object.keys(links).forEach(function(k){ links[k].classList.toggle("active", k === target.id); });
+  if(target.id !== "inicio"){ state.last = target.id; save(); }
+  side.classList.remove("open");
+  window.scrollTo(0, 0);
+ }
+ function go(id){ if(location.hash === "#" + id){ show(id); } else { location.hash = id; } }
+ window.addEventListener("hashchange", function(){ show(location.hash.slice(1)); });
+ document.getElementById("contBtn").addEventListener("click", function(){ go(state.last || views[0].id); });
+ document.getElementById("menuBtn").addEventListener("click", function(e){ e.stopPropagation(); side.classList.toggle("open"); });
+ document.getElementById("main").addEventListener("click", function(){ side.classList.remove("open"); });
+ document.querySelectorAll("[data-go]").forEach(function(b){ b.addEventListener("click", function(e){ e.preventDefault(); go(b.getAttribute("data-go")); }); });
+
+ // Checkboxes
+ var boxes = Array.prototype.slice.call(document.querySelectorAll("input[type=checkbox][data-key]"));
+ function applyChecks(){ boxes.forEach(function(b){ b.checked = !!state.checks[b.getAttribute("data-key")]; }); }
+ boxes.forEach(function(b){
+  b.addEventListener("click", function(e){ e.stopPropagation(); });
+  b.addEventListener("change", function(){ var k = b.getAttribute("data-key"); if(b.checked){ state.checks[k] = true; } else { delete state.checks[k]; } save(); refresh(); });
+ });
+
+ // Quizzes
+ var qs = Array.prototype.slice.call(document.querySelectorAll(".q"));
+ function markQ(q, idx){
+  var right = parseInt(q.getAttribute("data-a"), 10);
+  var btns = q.querySelectorAll(".opts button");
+  for(var i=0;i<btns.length;i++){ btns[i].classList.remove("right","wrong"); }
+  if(idx === null || idx === undefined){ q.classList.remove("done"); return; }
+  if(btns[right]){ btns[right].classList.add("right"); }
+  if(idx !== right && btns[idx]){ btns[idx].classList.add("wrong"); }
+  q.classList.add("done");
+  var w = q.querySelector(".why");
+  if(w){ var pre = idx === right ? "Certo. " : "Não é bem assim. "; if(!w.getAttribute("data-orig")){ w.setAttribute("data-orig", w.textContent); } w.textContent = pre + w.getAttribute("data-orig"); }
+ }
+ qs.forEach(function(q){
+  var btns = q.querySelectorAll(".opts button");
+  Array.prototype.forEach.call(btns, function(b, i){ b.addEventListener("click", function(){ state.quiz[q.id] = i; save(); markQ(q, i); refresh(); }); });
+ });
+ function applyQuiz(){ qs.forEach(function(q){ markQ(q, state.quiz.hasOwnProperty(q.id) ? state.quiz[q.id] : null); }); }
+
+ // Flashcards
+ document.querySelectorAll(".card").forEach(function(c){ c.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("label")){ return; } c.classList.toggle("flip"); }); });
+
+ // Progress
+ function refresh(){
+  var total = boxes.length, done = 0;
+  boxes.forEach(function(b){ if(state.checks[b.getAttribute("data-key")]){ done++; } });
+  var qTotal = qs.length, qRight = 0;
+  qs.forEach(function(q){ if(state.quiz.hasOwnProperty(q.id) && state.quiz[q.id] === parseInt(q.getAttribute("data-a"),10)){ qRight++; } });
+  var pct = total ? Math.round(done * 100 / total) : 0;
+  document.getElementById("pFill").style.width = pct + "%";
+  document.getElementById("pText").textContent = pct + "% concluído";
+  document.getElementById("pCount").textContent = done + "/" + total + " tarefas · quiz " + qRight + "/" + qTotal;
+  views.forEach(function(v){
+   var bs = v.querySelectorAll("input[type=checkbox][data-key]");
+   var all = bs.length > 0;
+   for(var i=0;i<bs.length;i++){ if(!state.checks[bs[i].getAttribute("data-key")]){ all = false; } }
+   links[v.id].querySelector(".mark").textContent = all ? "✓" : "";
+  });
+ }
+
+ // Export / import
+ document.getElementById("expBtn").addEventListener("click", function(){
+  var data = JSON.stringify({app:"curso-fde", version:1, exportedAt:new Date().toISOString(), state:state}, null, 2);
+  var blob = new Blob([data], {type:"application/json"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "progresso-curso-fde.json";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+ });
+ var impFile = document.getElementById("impFile");
+ document.getElementById("impBtn").addEventListener("click", function(){ impFile.click(); });
+ impFile.addEventListener("change", function(){
+  var f = impFile.files && impFile.files[0]; if(!f){ return; }
+  var r = new FileReader();
+  r.onload = function(){ try{ importState(JSON.parse(r.result)); alert("Progresso importado."); }catch(e){ alert("Ficheiro inválido."); } impFile.value = ""; };
+  r.readAsText(f);
+ });
+ function importState(obj){
+  var s = obj && obj.state ? obj.state : obj;
+  if(!s || typeof s !== "object" || typeof s.checks !== "object"){ throw new Error("bad"); }
+  state.checks = s.checks || {}; state.quiz = s.quiz || {}; state.last = s.last || state.last; if(s.theme){ state.theme = s.theme; }
+  save(); applyTheme(); applyChecks(); applyQuiz(); refresh();
+ }
+ window.__curso = {importState:importState, state:function(){ return state; }};
+
+ // Syntax highlight (simples, sem bibliotecas)
+ var KW = {
+  py:"False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda not or pass raise return try while with yield",
+  sql:"SELECT FROM WHERE INSERT INTO VALUES CREATE TABLE INDEX ON USING ORDER BY LIMIT AS AND OR NOT NULL PRIMARY KEY REFERENCES EXTENSION IF EXISTS WITH JOIN LEFT FULL OUTER COALESCE UNION ALL DESC ASC GROUP RETURNS LANGUAGE FUNCTION RETURN TEXT BIGINT INT FLOAT ROW_NUMBER OVER SET BEGIN END",
+  swift:"import struct class func let var if else guard return for in while try await async throws throw some do catch case switch enum private public final self nil true false",
+  ts:"import from export const let var function return async await if else for of new type interface true false null",
+  json:"true false null",
+  bash:"export cd pip uv python"
+ };
+ function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+ function hl(code, lang){
+  var com = lang === "py" || lang === "bash" ? "#[^\\n]*" : (lang === "sql" ? "--[^\\n]*" : "\\/\\/[^\\n]*");
+  if(lang === "json"){ com = "(?!)"; }
+  var re = new RegExp("(" + com + ")|(\"\"\"[\\s\\S]*?\"\"\"|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*')|\\b(\\d+(?:\\.\\d+)?)\\b|\\b([A-Za-z_][A-Za-z0-9_]*)\\b", "g");
+  var kws = {}; (KW[lang] || "").split(" ").forEach(function(k){ if(k){ kws[lang === "sql" ? k.toUpperCase() : k] = true; } });
+  var out = "", last = 0, m;
+  while((m = re.exec(code)) !== null){
+   out += esc(code.slice(last, m.index));
+   if(m[1]){ out += "<span class=\"tk-com\">" + esc(m[1]) + "</span>"; }
+   else if(m[2]){ out += "<span class=\"tk-str\">" + esc(m[2]) + "</span>"; }
+   else if(m[3]){ out += "<span class=\"tk-num\">" + esc(m[3]) + "</span>"; }
+   else if(m[4]){ var w = m[4]; var key = lang === "sql" ? w.toUpperCase() : w; out += kws[key] ? "<span class=\"tk-kw\">" + esc(w) + "</span>" : esc(w); }
+   last = re.lastIndex;
+  }
+  return out + esc(code.slice(last));
+ }
+ document.querySelectorAll("pre code[data-lang]").forEach(function(c){ c.innerHTML = hl(c.textContent, c.getAttribute("data-lang")); });
+
+
+ // copy buttons
+ document.querySelectorAll("pre").forEach(function(pre){
+  var btn = document.createElement("button");
+  btn.type = "button"; btn.className = "copybtn"; btn.textContent = "Copiar";
+  btn.setAttribute("aria-label", "Copiar código");
+  btn.addEventListener("click", function(){
+   var c = pre.querySelector("code"); var text = (c || pre).textContent;
+   function ok(){ btn.textContent = "Copiado ✓"; setTimeout(function(){ btn.textContent = "Copiar"; }, 1600); }
+   function fallback(){
+    var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, text.length);
+    try { document.execCommand("copy"); ok(); } catch(e) { btn.textContent = "Seleciona e copia"; }
+    document.body.removeChild(ta);
+   }
+   if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(ok, fallback); } else { fallback(); }
+  });
+  pre.appendChild(btn);
+ });
+ // offline (service worker), only when served over http(s)
+ if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+  window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+ }
+ applyChecks(); applyQuiz(); refresh();
+ show(location.hash ? location.hash.slice(1) : (views[0] ? views[0].id : ""));
+})();
+</script>
+</body>
+</html>
