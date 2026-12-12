@@ -2,7 +2,7 @@
 
 Um curso prático, em português, para quem já desenvolve software ou lidera equipas técnicas e quer levar soluções de AI a produção junto de clientes.
 
-Tem 20 lições em 5 fases, 3 projetos guiados, quizzes com feedback imediato, exercícios práticos, 12 flashcards e uma secção de certificações (Azure, GCP e AWS). Os únicos links externos são páginas oficiais de certificações e vídeos.
+Tem 24 lições em 6 fases (a última, Operate, cobre a operação de AI em produção), 3 projetos guiados, quizzes com feedback imediato, exercícios práticos, 14 flashcards e uma secção de certificações (Azure, GCP e AWS). Os únicos links externos são páginas oficiais de certificações e vídeos.
 
 ## Como usar
 
