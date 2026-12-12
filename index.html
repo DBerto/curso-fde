@@ -1090,6 +1090,56 @@ final class ChatModel: ObservableObject {
 <li><strong>Contexto enxuto</strong> ("context engineering"): só o que o agente precisa em cada passo; resume resultados longos.</li>
 <li><strong>Limites</strong>: número de passos, orçamento de tokens, tempo; e confirmação humana para ações irreversíveis (pagamentos, emails, apagar dados).</li>
 <li><strong>Observabilidade</strong>: guarda o trace de cada passo para perceber porque falhou.</li></ul>
+<div class="deepwrap">
+<h2>Aprofundar: o que distingue um agente</h2>
+<p>"Agente" é das palavras mais abusadas em AI. Para ter conversas úteis com clientes e equipas, convém uma definição operacional: um <strong>workflow</strong> é um sistema em que o caminho é definido por código (passo 1, passo 2, se X então Y), e o LLM é usado dentro de passos; um <strong>agente</strong> é um sistema em que o LLM decide dinamicamente os próximos passos e as ferramentas a usar, num ciclo, até concluir a tarefa. A diferença não é tecnológica (ambos usam as mesmas APIs e ferramentas), é de <em>quem controla o fluxo</em>.</p>
+<p>A intuição para decidir: quanto mais previsível é a tarefa, mais deves codificar o caminho; quanto mais variável e aberta, mais faz sentido dar autonomia. Um processo de triagem com 4 categorias conhecidas é um workflow. "Investiga porque é que este cliente foi cobrado duas vezes, consultando faturação, pagamentos e histórico de contactos" pode justificar um agente, porque não sabes à partida que passos serão precisos.</p>
+
+<h2>Os padrões, passo a passo</h2>
+<h3>Prompt chaining</h3>
+<p>A saída de uma chamada é a entrada da seguinte, com verificações pelo meio. Exemplo: extrair os factos de uma reclamação, verificar que os campos obrigatórios existem (código, não LLM) e só depois redigir a resposta. Ganhas testabilidade: cada passo tem a sua entrada e saída esperadas.</p>
+<h3>Routing</h3>
+<p>Uma chamada classifica o pedido e o código encaminha-o para um fluxo especializado, com prompt, ferramentas e até modelo próprios. Permite usar um modelo barato para pedidos simples e um mais forte para os complexos.</p>
+<h3>Paralelização</h3>
+<p>Várias chamadas ao mesmo tempo: dividir um documento longo em partes (sectioning) ou pedir várias avaliações do mesmo conteúdo e votar (voting). Reduz latência e aumenta robustez.</p>
+<h3>Orquestrador e workers</h3>
+<p>Um LLM decompõe a tarefa em subtarefas não previstas e delega-as em chamadas trabalhadoras, juntando no fim. Útil quando o número e tipo de subtarefas depende da entrada (por exemplo, rever um contrato e decidir que cláusulas analisar a fundo).</p>
+<h3>Avaliador e otimizador</h3>
+<p>Uma chamada gera, outra avalia segundo critérios e devolve feedback, e repete-se até passar ou atingir um limite. Bom para traduções, redação com regras rígidas ou código que tem de passar testes.</p>
+<h3>Agente autónomo</h3>
+<p>O ciclo da lição 1.4 levado ao limite: o modelo recebe objetivo, ferramentas e limites e trabalha até terminar. É o padrão mais flexível e o mais difícil de testar, prever em custo e tornar seguro.</p>
+<table><tr><th>Padrão</th><th>Previsibilidade</th><th>Custo</th><th>Testabilidade</th><th>Exemplo de cliente</th></tr>
+<tr><td>Chaining</td><td>Alta</td><td>Baixo</td><td>Alta</td><td>Resposta a reclamações em 3 passos</td></tr>
+<tr><td>Routing</td><td>Alta</td><td>Baixo</td><td>Alta</td><td>Triagem de emails de apoio</td></tr>
+<tr><td>Paralelização</td><td>Alta</td><td>Médio</td><td>Alta</td><td>Rever um contrato por 5 critérios</td></tr>
+<tr><td>Orquestrador</td><td>Média</td><td>Médio a alto</td><td>Média</td><td>Due diligence documental</td></tr>
+<tr><td>Avaliador-otimizador</td><td>Média</td><td>Médio</td><td>Média</td><td>Comunicações com regras de compliance</td></tr>
+<tr><td>Agente</td><td>Baixa</td><td>Alto e variável</td><td>Baixa</td><td>Investigação de incidentes de faturação</td></tr></table>
+
+<h2>Anatomia de um agente que funciona</h2>
+<ol>
+<li><strong>Objetivo claro e critério de fim.</strong> "Resolve o pedido e termina com um resumo para o cliente" é melhor do que "ajuda o cliente".</li>
+<li><strong>Ferramentas mínimas e bem descritas.</strong> Cada ferramenta extra aumenta a confusão e a superfície de ataque.</li>
+<li><strong>Contexto gerido.</strong> Resultados longos de ferramentas são resumidos; o histórico não cresce sem limite.</li>
+<li><strong>Limites.</strong> Número máximo de passos, orçamento de tokens, tempo máximo.</li>
+<li><strong>Humano no circuito.</strong> Confirmação obrigatória para ações irreversíveis ou caras.</li>
+<li><strong>Observabilidade.</strong> Traces de cada passo: que ferramenta, com que argumentos, que resultado, quanto custou.</li></ol>
+
+<h2>Contas: o custo escondido dos agentes</h2>
+<p>Um workflow de 2 chamadas com 2 000 tokens de entrada e 300 de saída cada custa sempre aproximadamente o mesmo. Um agente que resolve o mesmo pedido em média em 6 passos, com o histórico a crescer (2 000, 2 600, 3 200, 3 800, 4 400, 5 000 tokens de entrada), consome 21 000 tokens de entrada, mais de 5 vezes o workflow, e em alguns casos chega a 15 passos. A variância é tão importante como a média: um orçamento de cliente precisa de um teto. Por isso agentes em produção têm limites rígidos e métricas de custo por pedido.</p>
+
+<div class="box scenario"><h3>Cenário de cliente: telecomunicações</h3><p>Um operador quer "um agente que resolva tudo no apoio ao cliente". Em discovery, analisas 500 contactos: 70% são 6 motivos repetitivos (segunda via, mudança de tarifário, avaria simples), 20% precisam de consultar 2 ou 3 sistemas com passos variáveis e 10% exigem um humano. Propões uma arquitetura mista: routing para os 6 motivos com workflows fixos e testáveis; um agente com 5 ferramentas de leitura e limite de 8 passos para os 20% variáveis; e passagem para humano com resumo para o resto. O cliente percebe que "agente" não é tudo ou nada, e os riscos ficam concentrados onde a autonomia compensa.</p></div>
+<div class="box resumo"><h3>Resumo</h3><ul>
+<li>Workflow: o código controla o caminho. Agente: o LLM decide os passos.</li>
+<li>Usa o padrão mais simples que resolve; autonomia tem custo em previsibilidade, testes e dinheiro.</li>
+<li>Padrões: chaining, routing, paralelização, orquestrador, avaliador-otimizador, agente.</li>
+<li>Agentes precisam de objetivo, ferramentas mínimas, contexto gerido, limites, aprovação humana e traces.</li></ul></div>
+<div class="box deep"><h3>Para ires mais fundo</h3>
+<p><strong>Frameworks.</strong> Há muitos (SDKs de agentes dos fornecedores, frameworks open-source, serviços geridos como os agentes do Microsoft Foundry). Começa pelo SDK do fornecedor ou por código direto: um ciclo de ferramentas tem dezenas de linhas, e perceber o que acontece vale mais do que abstrações cedo demais.</p>
+<p><strong>Multi-agente.</strong> Vários agentes especializados a colaborar podem ajudar em tarefas muito largas (investigação, código), mas multiplicam tokens e pontos de falha. Justifica-se com evals, não por moda.</p>
+<p><strong>Memória de agentes.</strong> Para tarefas longas, os agentes guardam notas num ficheiro ou base de dados e releem-nas, em vez de dependerem de um contexto infinito. É o mesmo princípio de context engineering.</p>
+<p><strong>Agentes de código.</strong> Ferramentas como Cursor, Claude Code ou Codex são agentes com ferramentas de ficheiros, terminal e testes. Usá-las bem (planear, rever, testar) é hoje uma competência de tech lead.</p></div>
+</div>
 <div class="box client"><h3>Explica a um cliente</h3><ul>
 <li>"Começamos pelo fluxo mais simples e previsível. Só usamos um agente autónomo onde a flexibilidade compensa o custo e o risco."</li>
 <li>"O agente só faz o que as ferramentas permitem, e ações críticas pedem aprovação."</li></ul></div>
@@ -1102,6 +1152,8 @@ final class ChatModel: ObservableObject {
 <div class="q" id="q31a" data-a="0"><p class="qq">Triagem de emails em 4 categorias fixas, cada uma com um fluxo conhecido. Que padrão?</p><div class="opts"><button>Routing</button><button>Agente autónomo</button><button>Orquestrador e workers</button></div><p class="why">Categorias e fluxos conhecidos são um caso clássico de routing.</p></div>
 <div class="q" id="q31b" data-a="2"><p class="qq">Qual o maior custo escondido de um agente autónomo?</p><div class="opts"><button>O preço da licença do framework</button><button>A necessidade de GPUs próprias</button><button>Imprevisibilidade: mais passos, mais tokens, mais difícil de testar</button></div><p class="why">Flexibilidade paga-se em custo, latência e testabilidade.</p></div>
 <div class="q" id="q31c" data-a="1"><p class="qq">O que melhora mais a fiabilidade de um agente?</p><div class="opts"><button>Um system prompt muito longo</button><button>Ferramentas claras, com poucas opções e mensagens de erro úteis</button><button>Temperatura alta</button></div><p class="why">O agente é tão bom como as ferramentas que lhe dás.</p></div>
+<div class="q" id="q31d" data-a="1"><p class="qq">Qual a diferença essencial entre workflow e agente?</p><div class="opts"><button>Os agentes usam modelos maiores</button><button>No workflow o código controla o caminho; no agente o LLM decide os passos</button><button>Os workflows não usam ferramentas</button></div><p class="why">A diferença é quem controla o fluxo.</p></div>
+<div class="q" id="q31e" data-a="0"><p class="qq">Porque é que a variância de custo de um agente preocupa um cliente?</p><div class="opts"><button>Porque alguns pedidos consomem muitos mais passos e tokens do que a média, e o orçamento precisa de teto</button><button>Porque os preços dos modelos mudam todos os dias</button><button>Porque os agentes não reportam tokens</button></div><p class="why">Limites de passos e orçamento tornam o custo previsível.</p></div>
 </div>
 <div class="ex"><h3>Exercício prático</h3><p>Pega em 3 pedidos de clientes reais (anonimizados) e, para cada um, escolhe o padrão da tabela e justifica numa linha. Desenha o fluxo do mais complexo.</p><label class="chk"><input type="checkbox" data-key="ex-l3-1"> Feito</label></div>
 </article>
@@ -1165,6 +1217,54 @@ if __name__ == "__main__":
 <ul><li>Cada ferramenta com o mínimo de permissões; nada de "executar SQL arbitrário".</li>
 <li>Valida argumentos e aplica a identidade do utilizador final (não uma conta de serviço com acesso a tudo).</li>
 <li>Servidores de terceiros são código de terceiros: revê antes de instalar, e cuidado com descrições de ferramentas que tentam manipular o modelo.</li></ul>
+<div class="deepwrap">
+<h2>Aprofundar: que problema o MCP resolve</h2>
+<p>Antes do MCP, cada aplicação de AI integrava cada sistema à sua maneira: o assistente da equipa A tinha um conector próprio para o Jira, o da equipa B outro, e o IDE um terceiro. Com N aplicações e M sistemas, acabavas com N × M integrações. O <strong>Model Context Protocol</strong> é um protocolo aberto que padroniza esta ligação: escreves um <em>servidor MCP</em> para um sistema uma vez, e qualquer aplicação compatível o usa. N × M passa a N + M. A comparação com o Language Server Protocol (que padronizou o suporte a linguagens nos editores) é da própria especificação, e a analogia "USB-C para AI" ajuda clientes não técnicos.</p>
+
+<h2>A arquitetura, peça a peça</h2>
+<ul>
+<li><strong>Host.</strong> A aplicação de AI que o utilizador usa: um assistente de desktop, um IDE, um agente, a tua app. Gere o modelo, a interface e o consentimento do utilizador.</li>
+<li><strong>Cliente.</strong> O conector dentro do host que fala com um servidor concreto. Um host pode ter vários clientes, um por servidor.</li>
+<li><strong>Servidor.</strong> O programa que expõe capacidades de um sistema (CRM, base de dados, ficheiros, ticketing).</li></ul>
+<p>As mensagens seguem JSON-RPC 2.0. Na versão atual da especificação (2026-07-28), os pedidos são independentes e autossuficientes, e as capacidades negoceiam-se por pedido; o servidor anuncia o que oferece numa operação de descoberta.</p>
+<h3>O que um servidor oferece</h3>
+<table><tr><th>Primitiva</th><th>Quem controla</th><th>Para quê</th><th>Exemplo</th></tr>
+<tr><td>Tools</td><td>O modelo decide chamar</td><td>Executar ações ou consultas</td><td><code>abrir_ticket</code>, <code>pesquisar_clientes</code></td></tr>
+<tr><td>Resources</td><td>A aplicação ou o utilizador escolhe</td><td>Dados e contexto para ler</td><td>Um documento, o esquema de uma base de dados</td></tr>
+<tr><td>Prompts</td><td>O utilizador escolhe</td><td>Modelos de mensagens e fluxos reutilizáveis</td><td>"Resumir ticket", "Preparar reunião"</td></tr></table>
+<p>Do lado do cliente, a especificação atual prevê <strong>elicitation</strong>: o servidor pode pedir informação adicional ao utilizador a meio de uma operação (por exemplo, confirmar um valor). Há ainda utilitários (progresso, cancelamento, subscrições, paginação) e extensões opcionais, como <em>Tasks</em> para operações longas assíncronas e <em>MCP Apps</em> para interfaces interativas. Versões anteriores da especificação incluíam também sampling e roots; se vires material mais antigo, é normal encontrá-los.</p>
+<h3>Transportes</h3>
+<p><strong>stdio</strong>: o host lança o servidor como processo local e falam por entrada e saída padrão. Ideal para ferramentas pessoais e desenvolvimento. <strong>HTTP</strong>: o servidor corre remotamente e serve vários utilizadores; aqui entram autenticação (OAuth), autorização por utilizador, limites de taxa e logs, como em qualquer API.</p>
+
+<h2>Passo a passo: o que acontece quando o modelo usa uma ferramenta MCP</h2>
+<ol>
+<li>O host liga-se ao servidor e descobre as ferramentas (nome, descrição, schema de entrada).</li>
+<li>O host converte-as no formato de ferramentas do fornecedor do modelo e envia-as com a conversa.</li>
+<li>O modelo devolve um pedido de ferramenta (tool_use), como na lição 1.4.</li>
+<li>O host pede confirmação ao utilizador, se a política o exigir, e envia o pedido ao servidor MCP.</li>
+<li>O servidor executa e devolve o resultado (texto, dados estruturados ou erro).</li>
+<li>O host devolve o resultado ao modelo como tool_result e o ciclo continua.</li></ol>
+<p>Repara que o MCP não substitui o tool use: é a forma padronizada de <em>descobrir e executar</em> ferramentas fora da aplicação.</p>
+
+<h2>O código do servidor, anotado</h2>
+<p>No exemplo da lição, <code>MCPServer("encomendas")</code> cria o servidor com um nome. O decorador <code>@mcp.tool()</code> regista uma função como ferramenta: o SDK lê os type hints para gerar o schema de entrada e a docstring para a descrição, por isso escreve-as como documentação para o modelo ("Devolve o estado de uma encomenda. Usa quando o cliente pergunta onde está a encomenda."). Lançar <code>ToolError</code> com uma mensagem clara devolve um erro que o modelo consegue interpretar. <code>mcp.run(transport="stdio")</code> arranca o servidor no modo local. Para servidor remoto, muda o transporte para HTTP e acrescenta autenticação.</p>
+
+<h2>Segurança: o ponto crítico</h2>
+<p>Um servidor MCP é código com acesso a sistemas. Riscos concretos: servidores de terceiros maliciosos ou comprometidos; descrições de ferramentas com instruções escondidas para o modelo (tool poisoning); ferramentas que devolvem conteúdo não confiável com prompt injection; e permissões excessivas (um servidor de "leitura" com credenciais de escrita). Defesas: usar só servidores de origem confiável e versões fixas, credenciais com privilégio mínimo por utilizador, confirmação humana para ações com efeito, isolamento (contentores) e revisão das descrições como se fossem código.</p>
+
+<div class="box scenario"><h3>Cenário de cliente: seguros, vários assistentes</h3><p>Uma seguradora tem três iniciativas de AI: um assistente para mediadores, um copiloto interno de sinistros e agentes de automação. Todas precisam de consultar apólices e abrir pedidos no sistema de workflow. Em vez de três integrações, a equipa constrói dois servidores MCP remotos (apólices em só leitura e workflow com confirmação para criar pedidos), com OAuth e permissões por perfil. Cada nova iniciativa liga-se em dias, não semanas, e a equipa de segurança revê dois componentes em vez de muitos. Este é o argumento de negócio do MCP numa empresa: reutilização com governação central.</p></div>
+<div class="box resumo"><h3>Resumo</h3><ul>
+<li>MCP padroniza a ligação entre aplicações de AI e sistemas: N × M passa a N + M.</li>
+<li>Host, cliente e servidor; mensagens JSON-RPC 2.0.</li>
+<li>Servidores oferecem tools (o modelo chama), resources (dados) e prompts (fluxos do utilizador).</li>
+<li>stdio para local; HTTP com OAuth para remoto e partilhado.</li>
+<li>Trata servidores MCP como código com acesso privilegiado: confiança, mínimo privilégio, confirmação.</li></ul></div>
+<div class="box deep"><h3>Para ires mais fundo</h3>
+<p><strong>Desenho de ferramentas MCP.</strong> As mesmas regras da lição 1.4 aplicam-se: poucas ferramentas, nomes e descrições claros, resultados compactos e erros úteis. Um servidor que expõe 80 endpoints de uma API como 80 ferramentas é difícil de usar pelo modelo; agrupa por tarefa.</p>
+<p><strong>Evolução da especificação.</strong> O MCP evolui depressa e as versões têm data. Fixa a versão nos teus SDKs e testa a compatibilidade com os hosts que o cliente usa.</p>
+<p><strong>SDKs.</strong> Há SDKs oficiais em várias linguagens, incluindo Python, TypeScript e Swift. Para uma app iOS que queira ser host de servidores remotos, o SDK Swift é o ponto de partida.</p>
+<p><strong>Registos e catálogos.</strong> Existem catálogos de servidores MCP públicos. Para empresas, o padrão saudável é um catálogo interno aprovado, com versões revistas.</p></div>
+</div>
 <div class="box client"><h3>Explica a um cliente</h3><ul>
 <li>"Construímos um conector padrão para o vosso sistema; serve o Copilot, o Claude, agentes no Azure e as vossas apps, sem refazer integrações."</li>
 <li>"O conector só expõe as operações que aprovarem, com a identidade de cada utilizador."</li></ul></div>
@@ -1177,6 +1277,8 @@ if __name__ == "__main__":
 <div class="q" id="q32a" data-a="1"><p class="qq">Qual a principal vantagem do MCP para uma consultora?</p><div class="opts"><button>É mais rápido do que uma API REST</button><button>Um conector escrito uma vez serve vários clientes de AI</button><button>Substitui a autenticação</button></div><p class="why">Padronização e reutilização.</p></div>
 <div class="q" id="q32b" data-a="2"><p class="qq">Como é que o SDK Python sabe a descrição de uma ferramenta?</p><div class="opts"><button>Precisas de escrever um ficheiro JSON separado</button><button>O modelo adivinha</button><button>A partir dos type hints e da docstring da função</button></div><p class="why">Por isso a docstring é uma instrução para o modelo.</p></div>
 <div class="q" id="q32c" data-a="0"><p class="qq">Que transporte usarias para um servidor MCP partilhado por toda uma equipa do cliente?</p><div class="opts"><button>HTTP com autenticação</button><button>stdio</button><button>Email</button></div><p class="why">stdio é local a um processo; remoto e multi-utilizador pede HTTP com OAuth.</p></div>
+<div class="q" id="q32d" data-a="2"><p class="qq">Qual a diferença entre uma tool e um resource no MCP?</p><div class="opts"><button>Resources são mais rápidos</button><button>Tools só funcionam em stdio</button><button>Tools são chamadas por decisão do modelo; resources são dados que a aplicação ou o utilizador escolhe incluir</button></div><p class="why">A diferença está em quem controla o uso.</p></div>
+<div class="q" id="q32e" data-a="0"><p class="qq">O que é tool poisoning?</p><div class="opts"><button>Instruções maliciosas escondidas nas descrições de ferramentas para manipular o modelo</button><button>Uma ferramenta que devolve demasiados dados</button><button>Um erro de schema</button></div><p class="why">As descrições entram no contexto do modelo; revê-as como código.</p></div>
 </div>
 <div class="ex"><h3>Exercício prático</h3><p>Cria um servidor MCP com 3 ferramentas sobre os dados do Projeto 1 (pesquisar documentos, obter documento por ID e abrir ticket). Liga-o a um cliente MCP e faz 5 pedidos que obriguem a usar mais do que uma ferramenta.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, pede ao assistente para criar o servidor MCP com as 3 ferramentas, o correr e simular os 5 pedidos de um cliente MCP, mostrando que ferramentas foram chamadas.</p><p><strong>💻 No computador:</strong> cria <code>server.py</code>, liga-o ao Claude Desktop ou ao Cursor com a configuração JSON da lição e faz os 5 pedidos.</p></div><label class="chk"><input type="checkbox" data-key="ex-l3-2"> Feito</label></div>
 </article>
@@ -1205,6 +1307,47 @@ if __name__ == "__main__":
 <tr><td>Retrieval</td><td>O documento certo está no top 5 (hit rate, recall@k)</td><td>Baixo</td></tr>
 <tr><td>LLM-as-judge</td><td>"A resposta contradiz o documento?" com resposta passa/falha</td><td>Médio</td></tr>
 <tr><td>Humano</td><td>Revisão por especialista do cliente</td><td>Alto, mas é a referência</td></tr></table>
+<div class="deepwrap">
+<h2>Aprofundar: porque é que os evals começam por ler dados</h2>
+<p>Quando um assistente de AI "não está bom", a tentação é saltar para soluções: outro modelo, outro framework, um prompt mais longo, um dashboard com métricas genéricas de "relevância" e "coerência". Quase sempre é tempo perdido, porque ainda não sabes <em>como</em> o sistema falha. A <strong>análise de erros</strong> é a prática de ler interações reais, anotar o que correu mal e agrupar as falhas em categorias. É o equivalente, em AI, a olhar para os crash logs antes de reescrever a app. Os praticantes mais experientes repetem a mesma lição: as métricas úteis saem desta leitura, não de uma lista pronta.</p>
+<p>A intuição: um sistema de AI tem um espaço enorme de entradas possíveis e falha de formas específicas do teu domínio (confundir dois produtos parecidos, ignorar a data de validade, responder em inglês a perguntas com siglas). Métricas genéricas não veem isto. Ler 50 a 100 interações, sim.</p>
+
+<h2>Passo a passo: o processo</h2>
+<ol>
+<li><strong>Junta dados.</strong> Interações reais (de um piloto ou de testes com utilizadores) ou, no início, perguntas sintéticas geradas com variações deliberadas: tipo de utilizador, intenção, complexidade, casos fora de âmbito. Guarda tudo: pergunta, contexto recuperado, chamadas a ferramentas e resposta.</li>
+<li><strong>Lê e anota, um a um.</strong> Para cada interação, passa ou falha, e uma nota curta em texto livre sobre o <em>primeiro</em> problema que vês ("citou condições de 2023", "não pediu a matrícula", "inventou franquia"). Não inventes categorias ainda.</li>
+<li><strong>Agrupa (codificação axial).</strong> Depois de 50 notas, agrupa as parecidas em categorias: "documento desatualizado", "falta de pergunta de esclarecimento", "valor inventado". Um modelo pode ajudar a propor o agrupamento, mas a decisão é tua.</li>
+<li><strong>Conta.</strong> Uma tabela com a frequência de cada categoria. Normalmente 2 ou 3 categorias explicam a maioria das falhas: são as prioridades.</li>
+<li><strong>Corrige e converte em testes.</strong> Para cada categoria importante, uma correção (dados, prompt, ferramenta) e um verificador automático: código quando possível ("a resposta contém um número de franquia que não está nos documentos?"), juiz LLM quando a avaliação for subjetiva.</li>
+<li><strong>Repete.</strong> Novos dados revelam novas falhas. A análise de erros é um ritual, não um evento.</li></ol>
+
+<h2>Quem anota: o papel do especialista</h2>
+<p>A pessoa que decide o que é "bom" deve ser alguém do negócio com autoridade no domínio: o gestor de sinistros sénior, a jurista, o responsável de apoio. Engenheiros conseguem anotar falhas óbvias, mas não sabem se uma resposta tecnicamente correta é inaceitável para o cliente. Uma boa prática é ter uma pessoa como "dono da qualidade", cujos julgamentos definem o padrão, em vez de comités. Uma ferramenta simples de anotação (até uma folha de cálculo com colunas pergunta, resposta, passa/falha, nota) chega para começar.</p>
+
+<h2>Tipos de avaliação</h2>
+<table><tr><th>Tipo</th><th>O que verifica</th><th>Exemplo</th><th>Custo</th></tr>
+<tr><td>Asserções em código</td><td>Formato, presença de campos, regras determinísticas</td><td>JSON válido, cita pelo menos uma fonte, não menciona concorrentes</td><td>Quase zero</td></tr>
+<tr><td>Comparação com referência</td><td>Resposta igual ou equivalente à esperada</td><td>Categoria certa, valor extraído certo</td><td>Baixo</td></tr>
+<tr><td>Juiz LLM</td><td>Critérios subjetivos ou semânticos</td><td>Fidelidade aos documentos, tom adequado</td><td>Médio</td></tr>
+<tr><td>Avaliação humana</td><td>O padrão de referência</td><td>Especialista revê amostras</td><td>Alto</td></tr>
+<tr><td>Métricas de produção</td><td>Comportamento real</td><td>Taxa de escalamento, polegar para baixo, reformulações</td><td>Baixo depois de instrumentado</td></tr></table>
+
+<h2>Passa/falha em vez de escalas</h2>
+<p>Pedir notas de 1 a 5 parece mais rico, mas na prática diferentes avaliadores (humanos ou LLM) usam a escala de forma diferente, a diferença entre 3 e 4 não tem significado acionável e as médias escondem falhas graves. Passa/falha com uma razão obriga a decidir o que é aceitável e produz dados que se contam e comparam. Se precisares de nuance, usa várias perguntas binárias (cita fontes? responde à pergunta? tom adequado?) em vez de uma escala.</p>
+
+<div class="box scenario"><h3>Cenário de cliente: retalho, apoio ao cliente</h3><p>Uma cadeia de eletrónica tem um assistente de apoio com 74% de satisfação e quer chegar a 85%. A equipa propunha trocar de modelo. Fazes análise de erros com a responsável de apoio sobre 120 conversas: 38 falhas. Categorias: 15 sobre garantias (o assistente não distinguia garantia legal de extensão de garantia), 9 a pedir informação de stock que não tinha, 7 de tom (respostas longas para perguntas simples), 7 diversas. As correções: um documento claro sobre garantias e uma regra no prompt, uma ferramenta de stock e um limite de comprimento. Na ronda seguinte, as falhas descem para 14 em 120. A troca de modelo, que custaria mais, deixou de ser necessária.</p></div>
+<div class="box resumo"><h3>Resumo</h3><ul>
+<li>Antes de métricas, lê dados: 50 a 100 interações anotadas com passa/falha e uma nota.</li>
+<li>Agrupa notas em categorias, conta e ataca as mais frequentes.</li>
+<li>Um especialista do negócio define o que é bom.</li>
+<li>Converte cada categoria importante num verificador: código quando possível, juiz quando necessário.</li>
+<li>Passa/falha é mais consistente e acionável do que escalas.</li></ul></div>
+<div class="box deep"><h3>Para ires mais fundo</h3>
+<p><strong>Dados sintéticos bem feitos.</strong> Não peças "gera 100 perguntas". Define dimensões (persona, intenção, complexidade, tipo de produto), gera combinações e só depois pede a um modelo uma pergunta realista para cada combinação. Assim cobres o espaço de forma deliberada.</p>
+<p><strong>Saturação teórica.</strong> Continua a anotar até novas interações deixarem de revelar categorias novas. Na prática, isso acontece muitas vezes entre 50 e 150 interações para um âmbito bem definido.</p>
+<p><strong>Analisar traces de agentes.</strong> Em agentes, anota o primeiro passo onde algo correu mal (ferramenta errada, argumento errado, não parou a tempo). Os erros a jusante são consequência.</p>
+<p><strong>Visualizar.</strong> Uma pequena página interna para ler interações com contexto e ferramentas lado a lado acelera muito a anotação. Vale a pena construí-la cedo.</p></div>
+</div>
 <div class="box client"><h3>Explica a um cliente</h3><ul>
 <li>"Antes de ir para produção acordamos convosco um conjunto de casos de teste e uma meta. É o nosso critério de aceitação."</li>
 <li>"Precisamos de 2 a 4 horas de um especialista vosso para rever respostas; é o investimento que mais melhora a qualidade."</li></ul></div>
@@ -1217,6 +1360,8 @@ if __name__ == "__main__":
 <div class="q" id="q33a" data-a="2"><p class="qq">Qual o primeiro passo para melhorar um assistente com qualidade fraca?</p><div class="opts"><button>Trocar para o modelo mais caro</button><button>Adotar um dashboard de métricas genéricas</button><button>Ler e anotar dezenas de interações reais e classificar os erros</button></div><p class="why">A análise de erros diz-te onde está o problema.</p></div>
 <div class="q" id="q33b" data-a="0"><p class="qq">Porque preferir passa/falha a uma escala de 1 a 10?</p><div class="opts"><button>É mais consistente entre avaliadores e mais acionável</button><button>É exigido pelos fornecedores</button><button>Gasta menos tokens</button></div><p class="why">Escalas finas são ruidosas e difíceis de interpretar.</p></div>
 <div class="q" id="q33c" data-a="1"><p class="qq">Uma categoria de erro "documento certo não recuperado" domina. Onde atuas?</p><div class="opts"><button>No tom do prompt</button><button>No retrieval: chunking, pesquisa híbrida, metadados</button><button>Na temperatura</button></div><p class="why">É uma falha de pesquisa, não de geração.</p></div>
+<div class="q" id="q33d" data-a="1"><p class="qq">Quem deve definir o que é uma resposta "boa" num assistente de sinistros?</p><div class="opts"><button>O engenheiro que escreveu o prompt</button><button>Um especialista do negócio com autoridade no domínio</button><button>O fornecedor do modelo</button></div><p class="why">Só quem conhece o domínio sabe o que é aceitável.</p></div>
+<div class="q" id="q33e" data-a="2"><p class="qq">Numa análise de erros de um agente, que passo deves anotar?</p><div class="opts"><button>O último passo</button><button>Todos os passos com a mesma importância</button><button>O primeiro passo onde algo correu mal</button></div><p class="why">Os erros seguintes costumam ser consequência do primeiro.</p></div>
 </div>
 <div class="ex"><h3>Exercício prático</h3><p>Gera 50 interações com o assistente do Projeto 1, anota passa/falha com uma nota cada, cria a taxonomia e uma tabela com contagens por categoria.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, pede ao assistente para gerar as 50 interações com o assistente do Projeto 1 e propor uma primeira anotação passa/falha; revê tu as anotações, e depois pede-lhe a taxonomia e a tabela de contagens.</p><p><strong>💻 No computador:</strong> corre um script que gera e guarda as interações num CSV, anota-o numa folha de cálculo e faz a tabela dinâmica por categoria.</p></div><label class="chk"><input type="checkbox" data-key="ex-l3-3"> Feito</label></div>
 </article>
@@ -1285,6 +1430,54 @@ if __name__ == "__main__":
 <ul><li>Corre os evals em cada pull request que mude prompts, modelos ou retrieval (CI).</li>
 <li>Define limiares: nenhum caso crítico pode piorar; a taxa global não pode descer.</li>
 <li>Em produção, amostra conversas reais para revisão semanal e alimenta o golden set.</li></ul>
+<div class="deepwrap">
+<h2>Aprofundar: de anotações a um harness</h2>
+<p>Depois da análise de erros, tens categorias de falha e exemplos anotados. O <strong>harness de evals</strong> transforma isso num processo repetível: um comando que corre o sistema sobre o conjunto de casos, aplica os verificadores e produz um relatório comparável com a versão anterior. É o equivalente aos testes automáticos de uma app, com uma diferença importante: os resultados são taxas, não verdes e vermelhos absolutos, porque o sistema é probabilístico.</p>
+<p>A intuição para desenhar o harness: cada mudança (prompt, modelo, chunking, ferramenta) é uma hipótese, e o harness é a experiência que a confirma ou rejeita. Sem ele, as decisões baseiam-se no último exemplo que alguém experimentou numa demo.</p>
+
+<h2>Passo a passo: componentes do harness</h2>
+<ol>
+<li><strong>Conjunto de casos (golden set).</strong> Ficheiro JSONL com id, pergunta, contexto necessário, resposta ou comportamento esperado, categoria e se é crítico. Começa com 50 e cresce com cada falha nova em produção.</li>
+<li><strong>Execução.</strong> Corre o sistema completo (pesquisa, ferramentas, geração) para cada caso, guardando entradas, saídas, latência e tokens. Paraleliza com cuidado aos limites de taxa.</li>
+<li><strong>Verificadores.</strong> Código para o que é determinístico, juiz LLM para o resto.</li>
+<li><strong>Agregação.</strong> Taxa de sucesso global e por categoria, lista de casos críticos que falharam, custo e latência médios e p95.</li>
+<li><strong>Comparação.</strong> Diferenças face à versão de referência: casos que passaram a falhar (regressões) e que passaram a passar.</li>
+<li><strong>Integração.</strong> Corre em cada pull request que mexe em prompts ou lógica de AI, e periodicamente em produção com amostras reais.</li></ol>
+
+<h2>LLM como juiz: como fazer bem</h2>
+<p>Um juiz LLM é um prompt que recebe a pergunta, o contexto e a resposta, e devolve um veredito segundo um critério. É poderoso porque avalia coisas que código não consegue (fidelidade, adequação), mas é ele próprio um modelo com erros. Regras:</p>
+<ul>
+<li><strong>Um critério por juiz.</strong> "A resposta só afirma coisas presentes nos documentos?" é avaliável. "A resposta é boa?" não é.</li>
+<li><strong>Passa/falha com justificação antes do veredito</strong>, num output estruturado.</li>
+<li><strong>Exemplos no prompt do juiz</strong> retirados das tuas anotações, incluindo casos fronteira.</li>
+<li><strong>Valida o juiz contra humanos.</strong> Divide as tuas anotações em conjunto de afinação e conjunto de teste. Mede a taxa de verdadeiros positivos (das respostas que o especialista diz boas, quantas o juiz aceita) e de verdadeiros negativos (das más, quantas rejeita). Afina até ambas estarem altas no conjunto de afinação e confirma no de teste.</li></ul>
+<h3>Armadilhas conhecidas dos juízes</h3>
+<table><tr><th>Armadilha</th><th>O que acontece</th><th>Mitigação</th></tr>
+<tr><td>Viés de posição</td><td>Em comparações A vs B, prefere a primeira ou a segunda</td><td>Avaliar nas duas ordens ou usar avaliação absoluta</td></tr>
+<tr><td>Viés de comprimento</td><td>Prefere respostas longas</td><td>Critério explícito sobre concisão; exemplos curtos que passam</td></tr>
+<tr><td>Auto-preferência</td><td>Favorece textos do mesmo modelo</td><td>Juiz de outra família ou validação com humanos</td></tr>
+<tr><td>Leniência</td><td>Aprova quase tudo</td><td>Exemplos de falha no prompt; medir verdadeiros negativos</td></tr>
+<tr><td>Deriva</td><td>Muda de comportamento com nova versão do modelo</td><td>Fixar versão do modelo juiz e revalidar ao mudar</td></tr></table>
+
+<h2>Corrigir taxas com a qualidade do juiz</h2>
+<p>Se o juiz não é perfeito, a taxa que ele mede também não é. Exemplo: o juiz aceita 92% das respostas boas (TPR 0,92) e rejeita 90% das más (TNR 0,90). Mede uma taxa de aprovação de 80% no sistema. Uma estimativa da taxa real é (0,80 + 0,90 − 1) / (0,92 + 0,90 − 1) = 0,70 / 0,82 ≈ 0,85. Ou seja, o sistema real anda perto de 85%. Não precisas de fazer esta conta todos os dias, mas mostra porque validar o juiz é obrigatório antes de reportar números a um cliente.</p>
+
+<h2>Ler os resultados com cuidado</h2>
+<p>Com 50 casos, cada caso vale 2 pontos percentuais. Uma subida de 84% para 86% é um caso, provavelmente ruído. Olha para os casos individuais que mudaram, para as categorias e, acima de tudo, para os casos críticos: uma média que sobe com um caso crítico a piorar não é uma melhoria aceitável. Para decisões importantes, corre cada caso várias vezes e aumenta o conjunto.</p>
+
+<div class="box scenario"><h3>Cenário de cliente: banca, assistente de crédito</h3><p>Um banco quer passar de um modelo intermédio para um pequeno, 15 vezes mais barato, no assistente que responde a perguntas de colaboradores sobre crédito habitação. O harness tem 120 casos, 25 críticos (taxas, prazos legais, condições de elegibilidade). Resultado: o modelo pequeno passa 88% contra 91% do intermédio, mas falha 3 casos críticos de cálculo de taxa que o intermédio acerta. A recomendação é um routing: perguntas com cálculo vão ao modelo intermédio, o resto ao pequeno. Custo total desce 70%, e os casos críticos passam todos. A administração aprova porque vê os números por categoria e a lista de casos críticos.</p></div>
+<div class="box resumo"><h3>Resumo</h3><ul>
+<li>O harness corre o sistema sobre o golden set, aplica verificadores e compara versões.</li>
+<li>Juízes LLM: um critério, passa/falha com justificação, exemplos, validação contra humanos.</li>
+<li>Conhece os vieses: posição, comprimento, auto-preferência, leniência, deriva.</li>
+<li>Com poucos casos, pequenas diferenças são ruído; casos críticos têm veto.</li>
+<li>Integra os evals no fluxo de desenvolvimento como testes.</li></ul></div>
+<div class="box deep"><h3>Para ires mais fundo</h3>
+<p><strong>Evals online.</strong> Em produção, amostra uma percentagem das interações e corre os juízes de forma assíncrona. Junta sinais dos utilizadores (feedback, escalamentos, reformulações) para detetar degradação.</p>
+<p><strong>Evals de agentes.</strong> Além do resultado final, avalia a trajetória: ferramentas certas, número de passos, custo. Às vezes o resultado está certo por acaso, com um caminho perigoso.</p>
+<p><strong>Ferramentas.</strong> Há plataformas de observabilidade e evals (open-source e comerciais) que guardam traces, conjuntos de dados e resultados. Um script com JSONL e uma folha de cálculo chega para começar; adota uma plataforma quando a equipa crescer.</p>
+<p><strong>Evals como critério de aceitação.</strong> Em projetos de cliente, acorda no início o conjunto de casos e as metas. Torna-se o contrato de qualidade e evita discussões subjetivas no fim.</p></div>
+</div>
 <div class="box client"><h3>Explica a um cliente</h3><ul>
 <li>"Cada versão nova passa por 100 casos de teste antes de chegar aos vossos utilizadores."</li>
 <li>"Mostramos-vos o relatório: o que melhorou, o que piorou e porquê."</li></ul></div>
@@ -1297,6 +1490,8 @@ if __name__ == "__main__":
 <div class="q" id="q34a" data-a="1"><p class="qq">Como validas um juiz LLM?</p><div class="opts"><button>Usando um modelo maior como juiz</button><button>Comparando os vereditos com anotações humanas (verdadeiros positivos e negativos)</button><button>Correndo-o duas vezes</button></div><p class="why">A referência são as tuas anotações.</p></div>
 <div class="q" id="q34b" data-a="0"><p class="qq">A média subiu de 80% para 84%, mas 3 casos críticos pioraram. Fazes deploy?</p><div class="opts"><button>Não sem analisar e corrigir os casos críticos</button><button>Sim, a média subiu</button><button>Sim, se a latência baixou</button></div><p class="why">Regressões em casos críticos contam mais do que a média.</p></div>
 <div class="q" id="q34c" data-a="2"><p class="qq">Qual destas verificações deve ser feita em código e não com um juiz LLM?</p><div class="opts"><button>Se o tom é empático</button><button>Se a resposta contradiz o documento</button><button>Se o JSON é válido e cita pelo menos uma fonte</button></div><p class="why">O que é determinístico verifica-se em código: mais barato e fiável.</p></div>
+<div class="q" id="q34d" data-a="0"><p class="qq">Como validas um juiz LLM?</p><div class="opts"><button>Comparando os vereditos com anotações humanas e medindo verdadeiros positivos e negativos</button><button>Usando o modelo mais caro como juiz</button><button>Pedindo ao juiz para se autoavaliar</button></div><p class="why">Sem comparar com humanos, não sabes quanto confiar no juiz.</p></div>
+<div class="q" id="q34e" data-a="1"><p class="qq">Com 50 casos, a taxa subiu de 84% para 86%. Como interpretar?</p><div class="opts"><button>Melhoria clara, faz deploy</button><button>É um só caso, provavelmente ruído; olha para os casos que mudaram</button><button>O juiz está avariado</button></div><p class="why">Cada caso vale 2 pontos; verifica casos individuais e críticos.</p></div>
 </div>
 <div class="ex"><h3>Exercício prático</h3><p>Monta o harness com 50 casos, valida o juiz contra as tuas anotações e compara duas versões do RAG (por exemplo só vetorial vs híbrida). Isto fecha o Projeto 2 juntamente com o servidor MCP.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, pede ao assistente para montar o harness, correr as duas versões do RAG sobre os 50 casos e mostrar a percentagem de acerto, a concordância do juiz com as tuas anotações e os casos que pioraram.</p><p><strong>💻 No computador:</strong> cria <code>evals.py</code>, corre <code>python evals.py</code> para cada versão e compara os relatórios.</p></div><label class="chk"><input type="checkbox" data-key="ex-l3-4"> Feito</label></div>
 </article>
