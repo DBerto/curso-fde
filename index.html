@@ -2026,6 +2026,52 @@ def chamar_com_trace(fn, **kwargs):
 <tr><td>Contingência AI (25%): qualidade de dados, iterações para atingir a meta de evals</td><td>24</td></tr>
 <tr><td><strong>Total</strong></td><td><strong>118</strong></td></tr></table>
 <p>Projetos de AI têm uma incerteza adicional: não sabes à partida quantas iterações são precisas para atingir a meta de qualidade. Torna isso explícito com contingência, fases curtas com go/no-go e pressupostos escritos ("o cliente disponibiliza 4 horas por semana de um especialista para rever respostas").</p>
+<div class="deepwrap">
+<h2>Aprofundar: porque é que estimar AI é diferente</h2>
+<p>Num projeto de software tradicional, a principal incerteza é "quanto tempo demora a construir o que foi especificado". Num projeto de AI há uma segunda incerteza, muitas vezes maior: <strong>não sabes à partida se, e com quanto esforço, o sistema atinge a qualidade necessária</strong>. Podes construir toda a pipeline em três semanas e passar outras seis a subir de 78% para 90% de respostas corretas, a limpar documentos, a reescrever prompts e a trabalhar com especialistas na análise de erros. Ou descobrir na primeira semana que os dados não existem no formato que o cliente julgava. Um bom scoping torna esta incerteza visível e gere-a com fases curtas e critérios de decisão, em vez de a esconder numa estimativa única.</p>
+<p>A intuição: trata o início de um projeto de AI como uma série de experiências com orçamento limitado, cada uma a responder a uma pergunta ("os dados chegam?", "conseguimos 85% no golden set?", "os utilizadores adotam?"). Cada resposta desbloqueia (ou cancela) o investimento seguinte.</p>
+
+<h2>Passo a passo: uma discovery bem feita</h2>
+<ol>
+<li><strong>Entrevistas com quem faz o trabalho</strong>, não só com quem o patrocina. Pede para ver o processo real: os ecrãs, os emails, as exceções. Os casos difíceis raramente aparecem na apresentação inicial.</li>
+<li><strong>Medir a linha de base.</strong> Volume, tempo por caso, taxa de erro e custo atuais. Sem linha de base não há business case (lição 5.2) nem forma de provar valor.</li>
+<li><strong>Amostra de dados nas primeiras duas semanas.</strong> 50 a 100 exemplos reais (documentos, pedidos, respostas) para confirmar formato, qualidade, idioma e permissões. É a validação que mais poupa dinheiro.</li>
+<li><strong>Golden set inicial com o especialista.</strong> 30 a 50 casos com a resposta esperada. Serve de critério de aceitação da PoC.</li>
+<li><strong>Mapa de integrações e permissões.</strong> Que sistemas, que APIs existem, quem dá acesso e quanto tempo demora (em empresas grandes, acessos podem demorar semanas).</li>
+<li><strong>Classificação de risco e dados pessoais</strong> (lição 4.4), com o jurídico envolvido cedo.</li>
+<li><strong>Adoção.</strong> Onde vai viver a solução (Teams, app, portal), quem a vai usar e quem lidera a mudança.</li></ol>
+
+<h2>Técnicas de estimação para AI</h2>
+<table><tr><th>Técnica</th><th>Como funciona</th><th>Boa para</th><th>Cuidado</th></tr>
+<tr><td>Por workstreams</td><td>Somar dias-pessoa por área (dados, pesquisa, integrações, UI, evals, governance, deploy, mudança)</td><td>Propostas e planeamento</td><td>Esquecer workstreams não técnicos</td></tr>
+<tr><td>Três pontos</td><td>Otimista, provável e pessimista; média ponderada (O + 4P + Pe) / 6</td><td>Itens com incerteza alta</td><td>Pessimista realista, não simbólico</td></tr>
+<tr><td>Timebox</td><td>Orçamento fixo para atingir uma meta, com go/no-go no fim</td><td>PoC e iterações de qualidade</td><td>Meta e critério de paragem claros</td></tr>
+<tr><td>Por analogia</td><td>Comparar com projetos semelhantes já feitos</td><td>Validação cruzada</td><td>Diferenças de dados e integração</td></tr></table>
+<p>Exemplo de três pontos para "atingir 85% no golden set": otimista 8 dias, provável 15, pessimista 30. Estimativa: (8 + 60 + 30) / 6 ≈ 16 dias. A distância entre otimista e pessimista é a informação mais útil: diz ao cliente onde está o risco.</p>
+
+<h2>Pressupostos e exclusões: o seguro do projeto</h2>
+<p>Num projeto de AI, os pressupostos são tão importantes como a estimativa. Exemplos que devem estar escritos: "o cliente disponibiliza um especialista 4 horas por semana para anotação e revisão"; "os documentos estão em formato digital pesquisável; digitalizações exigem OCR com esforço adicional"; "os acessos aos sistemas X e Y estão disponíveis na semana 2"; "o âmbito inclui português; outras línguas ficam fora". Cada pressuposto que falha é um pedido de alteração justificado, não uma discussão.</p>
+
+<h2>Critérios de saída por fase</h2>
+<table><tr><th>Fase</th><th>Pergunta a responder</th><th>Critério de saída típico</th></tr>
+<tr><td>Discovery</td><td>Vale a pena e é viável?</td><td>Linha de base medida, dados confirmados, golden set inicial, riscos sem bloqueios</td></tr>
+<tr><td>PoC</td><td>A tecnologia atinge a qualidade?</td><td>Meta no golden set, zero erros graves, custo e latência no orçamento</td></tr>
+<tr><td>Piloto</td><td>Funciona com utilizadores reais?</td><td>Adoção, satisfação, métricas de processo a melhorar, operação estável</td></tr>
+<tr><td>Produção</td><td>Escala com segurança?</td><td>SLA, suporte, monitorização, evals contínuos, governance aprovada</td></tr></table>
+
+<div class="box scenario"><h3>Cenário de cliente: seguradora, triagem de participações</h3><p>Uma seguradora pede uma proposta para "automatizar a triagem de participações de sinistro com AI" e quer um preço fechado. Na discovery de 2 semanas descobres que 35% das participações chegam como fotografias de formulários em papel, e que as categorias de triagem variam entre direções. Em vez de um preço fechado para tudo, propões: PoC de 5 semanas, timeboxed, só para participações digitais de automóvel, com meta de 88% de triagem correta em 150 casos; e uma opção separada para OCR das fotografias, estimada depois de medir a qualidade das imagens. A seguradora aceita porque o risco fica limitado e a decisão de avançar é baseada em números. A PoC atinge 90%, e o piloto é aprovado com o âmbito alargado a casa.</p></div>
+<div class="box resumo"><h3>Resumo</h3><ul>
+<li>Projetos de AI têm incerteza de qualidade, além da de construção.</li>
+<li>Discovery: entrevistas no terreno, linha de base, amostra de dados, golden set, integrações, risco, adoção.</li>
+<li>Estima por workstreams, com três pontos e timeboxes onde a incerteza é alta.</li>
+<li>Escreve pressupostos e exclusões; são o seguro do projeto.</li>
+<li>Cada fase tem uma pergunta e um critério de saída acordado.</li></ul></div>
+<div class="box deep"><h3>Para ires mais fundo</h3>
+<p><strong>Workshop de priorização.</strong> Quando o cliente tem muitas ideias, uma matriz valor vs viabilidade (dados disponíveis, risco, integração) com 10 a 20 casos de uso ajuda a escolher o primeiro. Bons primeiros casos têm volume, dados acessíveis, baixo risco e um patrocinador forte.</p>
+<p><strong>Contratos.</strong> Fases curtas em tempo e materiais com critérios de saída, ou preço fixo por fase com pressupostos fortes, gerem melhor a incerteza do que um preço fechado para o projeto inteiro.</p>
+<p><strong>Esforço do cliente.</strong> Estima também o tempo dos especialistas do cliente. É frequentemente o recurso mais escasso e o principal motivo de atrasos.</p>
+<p><strong>Reestimar.</strong> No fim de cada fase, reestima com o que aprendeste. Um plano de AI que não muda depois da PoC provavelmente não está a aprender.</p></div>
+</div>
 <div class="box client"><h3>Explica a um cliente</h3><ul>
 <li>"Propomos uma prova de valor curta com uma meta de qualidade acordada. Se não a atingirmos, paramos com pouco investimento."</li>
 <li>"A maior incerteza está nos dados; por isso a primeira semana é dedicada a confirmá-los."</li></ul></div>
@@ -2038,6 +2084,8 @@ def chamar_com_trace(fn, **kwargs):
 <div class="q" id="q51a" data-a="1"><p class="qq">Qual o elemento mais importante de uma PoC de AI?</p><div class="opts"><button>Uma demo bonita</button><button>Critérios de sucesso mensuráveis acordados antes de começar</button><button>Usar o modelo mais recente</button></div><p class="why">Sem critérios, não há decisão de avançar.</p></div>
 <div class="q" id="q51b" data-a="2"><p class="qq">Porque incluir contingência específica em projetos de AI?</p><div class="opts"><button>Porque os modelos são caros</button><button>Por regra da empresa</button><button>Porque o número de iterações para atingir a meta de qualidade é incerto</button></div><p class="why">É a incerteza característica destes projetos.</p></div>
 <div class="q" id="q51c" data-a="0"><p class="qq">Que pressuposto deve constar quase sempre na proposta?</p><div class="opts"><button>Disponibilidade de especialistas do cliente para rever respostas e validar dados</button><button>Que o modelo nunca muda</button><button>Que não haverá dados pessoais</button></div><p class="why">Sem especialistas não há golden set nem aceitação.</p></div>
+<div class="q" id="q51d" data-a="0"><p class="qq">Estimativa de três pontos com otimista 8, provável 15 e pessimista 30 dias. Resultado?</p><div class="opts"><button>Cerca de 16 dias</button><button>15 dias</button><button>Cerca de 18 dias</button></div><p class="why">(8 + 4 × 15 + 30) / 6 = 98 / 6 ≈ 16.</p></div>
+<div class="q" id="q51e" data-a="2"><p class="qq">Qual a validação na discovery que mais dinheiro poupa?</p><div class="opts"><button>Escolher o modelo</button><button>Desenhar a interface</button><button>Analisar uma amostra real de dados nas primeiras semanas</button></div><p class="why">Problemas de dados descobertos tarde são os mais caros.</p></div>
 </div>
 <div class="ex"><h3>Exercício prático</h3><p>Faz o scoping do Projeto 3: perguntas de discovery respondidas, critérios de saída da PoC e uma estimativa por workstreams com pressupostos e contingência.</p><label class="chk"><input type="checkbox" data-key="ex-l5-1"> Feito</label></div>
 </article>
@@ -2064,6 +2112,51 @@ def chamar_com_trace(fn, **kwargs):
 <li>Cenários pessimista, base e otimista.</li>
 <li>Horas poupadas só contam como valor se forem realocadas ou evitarem contratações: diz isso explicitamente.</li>
 <li>Inclui o custo de operação contínua; é o que mais se esquece.</li></ul>
+<div class="deepwrap">
+<h2>Aprofundar: para que serve um business case</h2>
+<p>Um business case não é um exercício para a proposta ficar bonita. É a ferramenta que permite a quem decide comparar este investimento com outros, perceber o risco e saber o que tem de ser verdade para o projeto valer a pena. Para um tech lead, construir o business case com o cliente tem uma vantagem extra: obriga a medir a linha de base, define as métricas que o piloto tem de provar e liga decisões técnicas (modelo, taxa de automação, custo de operação) a dinheiro. Um business case honesto, que mostra quando o caso <em>não</em> fecha, gera mais confiança do que um otimista.</p>
+
+<h2>Passo a passo: construir o caso</h2>
+<ol>
+<li><strong>Linha de base.</strong> Volume anual, tempo por caso, custo por hora carregado (salário, encargos, estrutura), taxa de erro e custo de cada erro. Mede com o cliente; não assumas.</li>
+<li><strong>Mecanismo de valor.</strong> Como é que a AI cria valor: menos tempo por caso, mais casos tratados sem contratar, menos erros, resposta mais rápida que aumenta conversão ou retenção, receita nova.</li>
+<li><strong>Taxa de automação ou assistência.</strong> Que percentagem de casos é tratada com AI e com que ganho. Esta é normalmente a variável mais sensível e a que o piloto tem de medir.</li>
+<li><strong>Curva de adoção.</strong> No primeiro ano, o uso cresce gradualmente: por exemplo 30% no primeiro trimestre, 60% no segundo, 80% a partir do terceiro.</li>
+<li><strong>Custos.</strong> Investimento inicial por fase e custo anual de operação (consumo de modelos, cloud, suporte, evals contínuos, licenças, melhoria contínua).</li>
+<li><strong>Indicadores.</strong> Payback, ROI a 3 anos e, para clientes que o pedem, VAL (valor atual líquido) com a taxa de desconto da empresa.</li>
+<li><strong>Cenários e sensibilidade.</strong> Pessimista, base e otimista; e que variáveis mais mexem no resultado.</li></ol>
+
+<h2>Exemplo trabalhado: cenários e sensibilidade</h2>
+<p>Retomando a triagem de emails da seguradora (6 000 horas por ano, 30 €/h, investimento de 90 000 €, operação de 40 000 €/ano), a variável chave é a percentagem de emails assistidos pela AI.</p>
+<table><tr><th>Cenário</th><th>Assistidos</th><th>Horas com AI</th><th>Poupança anual</th><th>Payback</th><th>ROI a 3 anos</th></tr>
+<tr><td>Pessimista</td><td>50%</td><td>1 000 + 3 000 = 4 000 h</td><td>2 000 h × 30 € = 60 000 €</td><td>90 / 20 = 4,5 anos</td><td>(180 − 210) / 210 ≈ −14%</td></tr>
+<tr><td>Base</td><td>70%</td><td>1 400 + 1 800 = 3 200 h</td><td>84 000 €</td><td>≈ 2,0 anos</td><td>20%</td></tr>
+<tr><td>Otimista</td><td>85%</td><td>1 700 + 900 = 2 600 h</td><td>3 400 h × 30 € = 102 000 €</td><td>90 / 62 ≈ 1,5 anos</td><td>(306 − 210) / 210 ≈ 46%</td></tr></table>
+<p>Leitura: o caso só é positivo acima de cerca de 60% de emails assistidos. Isto define o objetivo do piloto ("provar pelo menos 65% com qualidade") e o critério de go/no-go. Também mostra as alavancas: reduzir a operação de 40 000 € para 30 000 € (modelo mais pequeno, menos esforço de suporte) melhora tanto o caso como subir 10 pontos de automação.</p>
+
+<h2>Benefícios que não são horas</h2>
+<p>Muitos dos melhores casos de AI não são de eficiência: tempo de resposta ao cliente que reduz cancelamentos, conformidade (menos erros com coimas associadas), qualidade de decisão (menos sinistros pagos indevidamente), receita (respostas mais rápidas a pedidos de cotação aumentam conversão). Quantifica com cuidado: liga cada benefício a uma métrica que o cliente já mede e usa valores conservadores. Benefícios sem métrica ficam numa lista qualitativa, separada dos números.</p>
+
+<h2>O que torna um business case credível</h2>
+<table><tr><th>Credível</th><th>Pouco credível</th></tr>
+<tr><td>Linha de base medida com o cliente</td><td>"Benchmarks de mercado" genéricos</td></tr>
+<tr><td>Horas poupadas com destino explícito (realocação, evitar contratações)</td><td>100% das horas contadas como dinheiro</td></tr>
+<tr><td>Curva de adoção</td><td>Benefício total desde o primeiro mês</td></tr>
+<tr><td>Operação contínua incluída</td><td>Só o investimento inicial</td></tr>
+<tr><td>Três cenários e variável crítica identificada</td><td>Um só número</td></tr></table>
+
+<div class="box scenario"><h3>Cenário de cliente: banca, abertura de contas empresa</h3><p>Um banco demora em média 9 dias a abrir contas de empresas por causa da análise documental. A primeira ideia era um business case de horas poupadas na equipa de onboarding (12 pessoas). Na discovery, a direção comercial revela que 18% dos clientes desistem durante o processo. O business case passa a ter dois blocos: eficiência (40% menos tempo de análise, valor modesto) e receita (reduzir desistências de 18% para 10%, com a margem média anual por cliente empresa). O segundo bloco vale cinco vezes o primeiro, e o patrocinador muda da operação para a direção comercial. O piloto passa a medir tempo de abertura e desistências, não só horas.</p></div>
+<div class="box resumo"><h3>Resumo</h3><ul>
+<li>Um business case honesto mostra quando o caso não fecha e o que tem de ser verdade.</li>
+<li>Linha de base medida, mecanismo de valor, taxa de automação, adoção e operação contínua.</li>
+<li>Três cenários e análise de sensibilidade definem o objetivo do piloto.</li>
+<li>Os melhores casos muitas vezes são de receita, retenção ou conformidade, não só horas.</li></ul></div>
+<div class="box deep"><h3>Para ires mais fundo</h3>
+<p><strong>VAL e taxa de desconto.</strong> Financeiros de grandes empresas preferem o valor atual líquido: soma dos fluxos anuais descontados à taxa de custo de capital, menos o investimento. Com a mesma folha de cálculo dos cenários, é uma coluna extra.</p>
+<p><strong>Custo de não fazer.</strong> Por vezes o argumento é defensivo: concorrentes já respondem em minutos, ou a regulação vai exigir rastreabilidade que o processo manual não dá. Inclui-o de forma qualitativa e honesta.</p>
+<p><strong>Plataforma vs caso único.</strong> O primeiro caso de uso paga a plataforma (pesquisa, gateway, observabilidade, governance); os seguintes reutilizam-na. Um roadmap de 3 casos na mesma plataforma tem um ROI agregado muito melhor do que cada caso isolado.</p>
+<p><strong>Medir depois.</strong> Combina com o cliente como se vai medir o benefício real 6 e 12 meses após o go-live. Fechar o ciclo constrói a credibilidade para o próximo projeto.</p></div>
+</div>
 <div class="box client"><h3>Explica a um cliente</h3><ul>
 <li>"No cenário base o investimento paga-se em cerca de 2 anos; o piloto vai medir a taxa real de automação, que é a variável que mais pesa."</li>
 <li>"Se juntarmos o segundo caso de uso na mesma plataforma, o retorno melhora porque partilhamos o custo inicial."</li></ul></div>
@@ -2076,6 +2169,8 @@ def chamar_com_trace(fn, **kwargs):
 <div class="q" id="q52a" data-a="2"><p class="qq">Benefício anual 100 k€, operação 40 k€/ano, investimento 120 k€. Payback?</p><div class="opts"><button>1,2 anos</button><button>3 anos</button><button>2 anos</button></div><p class="why">120 / (100 − 40) = 2 anos.</p></div>
 <div class="q" id="q52b" data-a="0"><p class="qq">Qual a variável que mais pesa no exemplo da triagem?</p><div class="opts"><button>A taxa de automação (percentagem de emails assistidos)</button><button>O preço do modelo</button><button>O custo do Azure AI Search</button></div><p class="why">Mexe diretamente nas horas poupadas.</p></div>
 <div class="q" id="q52c" data-a="1"><p class="qq">Que custo é mais esquecido?</p><div class="opts"><button>O da PoC</button><button>A operação contínua: suporte, evals, monitorização e atualização de modelos</button><button>O da discovery</button></div><p class="why">Uma solução de AI precisa de cuidado depois do go-live.</p></div>
+<div class="q" id="q52d" data-a="1"><p class="qq">No exemplo da triagem, o que mostra a análise de sensibilidade?</p><div class="opts"><button>Que o preço do modelo é a variável decisiva</button><button>Que o caso só é positivo acima de cerca de 60% de emails assistidos</button><button>Que o caso é sempre positivo</button></div><p class="why">Define a meta e o critério de go/no-go do piloto.</p></div>
+<div class="q" id="q52e" data-a="0"><p class="qq">Porque incluir uma curva de adoção no business case?</p><div class="opts"><button>Porque o uso cresce gradualmente e o benefício do primeiro ano é menor</button><button>Porque os modelos ficam mais baratos com o tempo</button><button>Porque é exigido pelo AI Act</button></div><p class="why">Benefício total desde o primeiro mês é um erro clássico.</p></div>
 </div>
 <div class="ex"><h3>Exercício prático</h3><p>Constrói o business case do Projeto 3 numa folha de cálculo com três cenários, payback e ROI a 3 anos, e escreve as 3 alavancas para melhorar o caso.</p><label class="chk"><input type="checkbox" data-key="ex-l5-2"> Feito</label></div>
 </article>
@@ -2105,6 +2200,55 @@ def chamar_com_trace(fn, **kwargs):
 <tr><td>"Já experimentámos o ChatGPT e não chegou."</td><td>A diferença está nos dados, integrações e testes; a PoC mede isso com uma meta.</td></tr>
 <tr><td>"Isto vai ficar caro."</td><td>Custo por pedido estimado e business case com cenários.</td></tr>
 <tr><td>"E o AI Act?"</td><td>Classificação do caso e checklist de governance desde a discovery.</td></tr></table>
+<div class="deepwrap">
+<h2>Aprofundar: vender AI é vender redução de incerteza</h2>
+<p>Em 2026, quase todos os clientes já viram demos impressionantes de AI e muitos já tiveram pilotos que não chegaram a produção. O ceticismo não é sobre a tecnologia ser capaz, é sobre <em>este</em> projeto, com <em>estes</em> dados, nesta organização, dar resultado mensurável sem riscos inaceitáveis. Por isso uma proposta de AI forte não vende "AI": vende um caminho com incerteza controlada, metas acordadas e pontos de decisão. O diferencial de quem já levou sistemas a produção é mostrar que sabe onde estes projetos falham (dados, qualidade, adoção, governance) e como o plano trata cada um.</p>
+
+<h2>Passo a passo: da conversa à proposta</h2>
+<ol>
+<li><strong>Qualificar.</strong> Há um problema com valor claro, um patrocinador com orçamento, dados acessíveis e urgência? Sem isto, a melhor proposta não avança.</li>
+<li><strong>Discovery curta</strong> (paga ou de pré-venda): entrevistas, amostra de dados, linha de base.</li>
+<li><strong>Hipótese de solução</strong> com uma demo construída sobre dados do cliente ou muito parecidos. Uma demo com os documentos reais do cliente vale mais do que dez slides.</li>
+<li><strong>Proposta escrita</strong> com a estrutura abaixo.</li>
+<li><strong>Apresentação</strong> com o patrocinador e os decisores técnicos e de risco na sala.</li>
+<li><strong>Negociação do âmbito</strong>: normalmente reduzir para um primeiro caso de uso forte é melhor do que baixar o preço.</li></ol>
+
+<h2>A estrutura de uma proposta</h2>
+<table><tr><th>Secção</th><th>O que deve dizer</th><th>Erro comum</th></tr>
+<tr><td>Contexto e problema</td><td>O problema nas palavras do cliente, com números da linha de base</td><td>Começar pela tecnologia</td></tr>
+<tr><td>Objetivos e métricas</td><td>2 a 4 métricas de negócio e a meta de qualidade técnica</td><td>Objetivos vagos ("melhorar a eficiência")</td></tr>
+<tr><td>Solução proposta</td><td>Arquitetura simples, como funciona para o utilizador</td><td>Diagramas com 30 caixas</td></tr>
+<tr><td>Abordagem por fases</td><td>Fases com critérios de go/no-go</td><td>Plano em cascata de 9 meses</td></tr>
+<tr><td>Âmbito e exclusões</td><td>O que está e o que não está incluído</td><td>Exclusões implícitas</td></tr>
+<tr><td>Equipa e governação</td><td>Papéis, envolvimento do cliente, rituais</td><td>Ignorar o tempo dos especialistas do cliente</td></tr>
+<tr><td>Riscos e mitigação</td><td>Dados, qualidade, adoção, regulação, com resposta concreta</td><td>Lista genérica sem mitigação</td></tr>
+<tr><td>Investimento e business case</td><td>Preço por fase, custo de operação e retorno esperado</td><td>Esconder a operação contínua</td></tr></table>
+
+<h2>A demo que convence</h2>
+<p>Uma boa demo de AI conta uma história em 10 minutos: o problema atual (30 segundos, com um número), o utilizador a fazer a tarefa com a solução (o caminho feliz, com dados realistas), um caso difícil bem tratado (a pergunta sem resposta, em que o assistente diz que não sabe e sugere a quem perguntar), a transparência (fontes clicáveis, como se audita) e os números (qualidade nos evals, custo por pedido, latência). Mostrar a falha controlada é o momento que mais confiança gera: prova que pensaste em produção, não só em demos.</p>
+<p>Preparação: ensaia com cronómetro, tem um vídeo de backup se a rede falhar, usa dados que não sejam sensíveis e conhece as 5 perguntas difíceis que vão surgir (alucinações, dados a sair da UE, custo em escala, o que acontece aos empregos, quem é responsável por um erro).</p>
+
+<h2>Objeções frequentes e como responder</h2>
+<table><tr><th>Objeção</th><th>Resposta com substância</th></tr>
+<tr><td>"E se inventar respostas?"</td><td>Respostas baseadas nos vossos documentos com citações, "não sei" quando falta informação, e uma meta de qualidade medida em casos acordados convosco antes de ir para produção.</td></tr>
+<tr><td>"Os nossos dados vão treinar o modelo de outra empresa?"</td><td>Nos serviços empresariais das grandes clouds, os dados não são usados para treino por omissão; processamento na região UE; detalhamos na avaliação de impacto.</td></tr>
+<tr><td>"Já tivemos um piloto que não deu em nada."</td><td>Perguntar porquê; normalmente faltaram critérios de sucesso, dados ou dono do processo. A proposta trata exatamente isso com go/no-go.</td></tr>
+<tr><td>"Porque não usamos só o Copilot?"</td><td>Para casos genéricos, deviam; para este processo, com os vossos sistemas e regras, é preciso integração e controlo que um produto genérico não dá. Mostramos a comparação.</td></tr>
+<tr><td>"Quanto custa em escala?"</td><td>Contas com tokens reais por pedido e o vosso volume, em três cenários, mais o custo de operação.</td></tr></table>
+
+<div class="box scenario"><h3>Cenário de cliente: retalho, assistente para lojas</h3><p>Uma cadeia de retalho com 300 lojas quer "um ChatGPT para os colaboradores". Em vez de responder com uma proposta genérica, propões uma discovery de 2 semanas: visitas a 3 lojas, análise de 400 chamadas para a linha de apoio interna e uma amostra dos manuais. Descobres que 60% das chamadas são sobre 3 temas (trocas e devoluções, promoções em vigor, procedimentos de caixa). A proposta foca-se nisso, com uma demo sobre os manuais reais a responder às 20 perguntas mais frequentes, meta de 90% de respostas corretas e redução de 40% das chamadas à linha de apoio. O comité aprova a primeira fase em vez do "ChatGPT para todos", porque consegue ver o que vai receber e como se mede.</p></div>
+<div class="box resumo"><h3>Resumo</h3><ul>
+<li>Vender AI é vender um caminho com incerteza controlada, metas e pontos de decisão.</li>
+<li>Qualifica antes de propor; uma demo com dados do cliente vale mais do que slides.</li>
+<li>Proposta: contexto, métricas, solução, fases com go/no-go, âmbito, equipa, riscos, investimento.</li>
+<li>Na demo, mostra o caminho feliz, uma falha bem tratada, transparência e números.</li>
+<li>Prepara respostas com substância para as objeções habituais.</li></ul></div>
+<div class="box deep"><h3>Para ires mais fundo</h3>
+<p><strong>Falar para várias audiências.</strong> O patrocinador quer valor e risco; o diretor de sistemas quer arquitetura, segurança e operação; o jurídico quer classificação e dados pessoais; os utilizadores querem saber se lhes facilita a vida. Prepara uma mensagem para cada um, com o mesmo conteúdo de base.</p>
+<p><strong>Aceleradores.</strong> Componentes reutilizáveis (pipeline de ingestão, harness de evals, templates de governance) reduzem o tempo de PoC e diferenciam propostas. Construí-los a partir de projetos anteriores, de forma anonimizada, é um investimento com retorno.</p>
+<p><strong>Preço por resultado.</strong> Alguns clientes pedem modelos de preço ligados a resultados. Só fazem sentido com linha de base medida, métricas inequívocas e controlo sobre as variáveis; caso contrário, o risco fica todo do teu lado.</p>
+<p><strong>Ética e emprego.</strong> A pergunta "isto vai substituir pessoas?" surge sempre. Responde com honestidade sobre o desenho: que tarefas mudam, como se realocam horas e qual o papel humano no novo processo.</p></div>
+</div>
 <div class="box client"><h3>Explica a um cliente</h3><ul>
 <li>"Propomos começar pequeno, medir e só depois escalar."</li>
 <li>"Mostramos-vos também onde o sistema falha, para decidirem com informação."</li></ul></div>
@@ -2117,6 +2261,8 @@ def chamar_com_trace(fn, **kwargs):
 <div class="q" id="q53a" data-a="0"><p class="qq">Porque mostrar um caso de falha numa demo?</p><div class="opts"><button>Gera confiança e mostra que o sistema sabe escalar quando não sabe</button><button>Para baixar expectativas de preço</button><button>Não se deve mostrar</button></div><p class="why">Decisores experientes desconfiam de demos perfeitas.</p></div>
 <div class="q" id="q53b" data-a="1"><p class="qq">Que secção de uma proposta mais evita conflitos futuros?</p><div class="opts"><button>A biografia da equipa</button><button>Âmbito com exclusões claras e pressupostos</button><button>O resumo executivo</button></div><p class="why">O que não está incluído é o que costuma gerar discussões.</p></div>
 <div class="q" id="q53c" data-a="2"><p class="qq">Quando considerar preço por resultado?</p><div class="opts"><button>Sempre, ganha mais negócios</button><button>Nunca</button><button>Só com métricas e linha de base muito bem definidas e controláveis</button></div><p class="why">Sem métricas claras, o risco fica todo do teu lado.</p></div>
+<div class="q" id="q53d" data-a="2"><p class="qq">Que momento de uma demo de AI costuma gerar mais confiança num cliente cético?</p><div class="opts"><button>Mostrar o modelo mais recente</button><button>Uma resposta muito longa e detalhada</button><button>Um caso difícil bem tratado, como dizer "não sei" e encaminhar</button></div><p class="why">Mostra que o sistema foi pensado para produção.</p></div>
+<div class="q" id="q53e" data-a="0"><p class="qq">O cliente acha a proposta cara. Melhor primeira resposta?</p><div class="opts"><button>Reduzir o âmbito para um primeiro caso de uso forte</button><button>Cortar evals e governance</button><button>Baixar o preço mantendo tudo</button></div><p class="why">Cortar qualidade cria risco; reduzir âmbito mantém o valor.</p></div>
 </div>
 <div class="ex"><h3>Exercício prático</h3><p>Escreve a proposta do Projeto 3 com as 8 secções (máximo 4 páginas) e o guião da demo de 10 minutos. Ensaia a demo uma vez e cronometra.</p><label class="chk"><input type="checkbox" data-key="ex-l5-3"> Feito</label></div>
 </article>
@@ -2146,6 +2292,52 @@ def chamar_com_trace(fn, **kwargs):
 <li><strong>Pede responsabilidade</strong>: liderar tecnicamente uma entrega de AI com uma pequena equipa, com resultado medido.</li>
 <li><strong>Caminho para uma posição sénior de liderança ou AI Lead</strong>: entregas de AI em produção, propostas ganhas com a tua contribuição, pessoas que desenvolveste e visibilidade junto da liderança.</li></ol>
 <div class="box"><h3>A tua narrativa (para avaliações e conversas com a liderança)</h3><p>"Sou tech manager / tech lead com experiência a entregar software em produção e a liderar equipas e clientes. Nos últimos meses especializei-me em levar AI a produção: RAG, agentes com MCP, evals e governance. Entreguei X e quero liderar a componente técnica das próximas entregas de AI da nossa área."</p></div>
+<div class="deepwrap">
+<h2>Aprofundar: o que muda quando lideras uma equipa de AI</h2>
+<p>Liderar uma equipa que constrói sistemas de AI parece-se com liderar uma equipa de software, com três diferenças importantes. Primeiro, o "pronto" não é binário: uma funcionalidade pode estar implementada e ainda não ter qualidade suficiente, por isso o trabalho é guiado por métricas de evals, não só por tarefas fechadas. Segundo, a equipa precisa de pessoas do negócio no circuito todas as semanas, porque são elas que dizem o que é uma resposta boa. Terceiro, o campo muda a cada poucos meses: modelos novos, preços novos, padrões novos. A equipa tem de aprender continuamente sem perseguir cada novidade.</p>
+
+<h2>Passo a passo: montar a equipa</h2>
+<table><tr><th>Papel</th><th>Responsabilidade</th><th>Nota</th></tr>
+<tr><td>Tech lead de AI</td><td>Arquitetura, decisões de trade-off, revisão técnica, ligação ao negócio</td><td>O papel deste curso</td></tr>
+<tr><td>Engenheiro(s) de AI / backend</td><td>Pipelines, integrações, ferramentas, evals</td><td>Bom software engineering pesa mais do que ML clássico</td></tr>
+<tr><td>Engenheiro de dados</td><td>Ingestão, qualidade e permissões dos dados</td><td>Crítico em RAG empresarial</td></tr>
+<tr><td>Frontend / mobile</td><td>Experiência do utilizador, streaming, feedback</td><td>A UX decide a adoção</td></tr>
+<tr><td>Especialista do negócio (cliente)</td><td>Define qualidade, anota, valida</td><td>4 a 8 horas por semana, acordado na proposta</td></tr>
+<tr><td>Gestor de projeto / produto</td><td>Âmbito, prioridades, mudança, stakeholders</td><td>Em equipas pequenas, acumula com o tech lead</td></tr>
+<tr><td>Segurança e jurídico</td><td>Revisões em momentos definidos</td><td>Envolver cedo, não no fim</td></tr></table>
+
+<h2>Rituais que funcionam</h2>
+<ol>
+<li><strong>Revisão semanal de evals e análise de erros</strong> com o especialista do cliente: o que falhou, porquê, o que muda esta semana. É o ritual com mais impacto na qualidade.</li>
+<li><strong>Demo quinzenal</strong> ao patrocinador com dados reais e métricas, incluindo o que ainda não funciona.</li>
+<li><strong>Revisão de arquitetura</strong> quando há decisões com impacto (modelo, pesquisa, nova ferramenta), registada em ADR.</li>
+<li><strong>Checklist de pull request de AI</strong> (descrita acima) aplicada a todas as mudanças de prompts, modelos e ferramentas.</li>
+<li><strong>Tempo de aprendizagem</strong>: uma sessão curta por semana para partilhar uma novidade relevante ou um caso, com a regra de só adotar algo novo se melhorar uma métrica.</li></ol>
+
+<h2>Rever trabalho técnico com credibilidade</h2>
+<p>Um tech lead híbrido não precisa de escrever todo o código, mas precisa de conseguir rever as decisões que importam. Perguntas que mostram profundidade numa revisão: "Que casos do golden set pioraram com esta mudança?"; "Qual o custo por pedido antes e depois?"; "Esta ferramenta pode ser usada para algo além do previsto? Com que permissões corre?"; "O que acontece se a API do modelo der timeout a meio do stream?"; "Como sabemos que a pesquisa está a devolver a versão em vigor do documento?". Estas perguntas vêm diretamente das lições anteriores.</p>
+<p>Com agentes de código (Cursor, Claude Code, Codex e similares) a escrever uma parte crescente do código, a revisão torna-se ainda mais central: o tech lead define padrões, exige testes e evals, e revê com o mesmo rigor código humano e gerado.</p>
+
+<h2>Crescer dentro da organização: um plano de 12 meses</h2>
+<table><tr><th>Período</th><th>Foco</th><th>Evidência</th></tr>
+<tr><td>Meses 1 a 3</td><td>Fundamentos e Projeto 1; primeira certificação</td><td>Demo interna, certificação</td></tr>
+<tr><td>Meses 4 a 6</td><td>Projeto 2, apoio a uma proposta ou PoC real</td><td>Contributo numa proposta, harness de evals reutilizável</td></tr>
+<tr><td>Meses 7 a 9</td><td>Liderar tecnicamente uma PoC ou piloto</td><td>Métricas de qualidade e negócio, cliente satisfeito</td></tr>
+<tr><td>Meses 10 a 12</td><td>Escalar: aceleradores, formação de colegas, segundo projeto</td><td>Material reutilizado por outras equipas, pessoas formadas</td></tr></table>
+
+<div class="box scenario"><h3>Cenário: tech lead numa consultora</h3><p>Uma tech manager com experiência em apps móveis quer liderar projetos de AI. Nos primeiros meses completa os Projetos 1 e 2 deste curso e faz uma demo interna de 15 minutos. Oferece-se para apoiar uma proposta de assistente documental para uma seguradora: constrói a demo com documentos públicos parecidos e escreve a secção de riscos e evals. A proposta é ganha, e ela fica como tech lead da PoC, com dois engenheiros. Institui a revisão semanal de evals com a especialista do cliente; a PoC atinge a meta em 5 semanas. No fim do ano, o harness de evals e o template de governance que criou são usados por outras três equipas. A conversa de avaliação deixa de ser "quero fazer AI" e passa a ser "liderei isto, com estes resultados".</p></div>
+<div class="box resumo"><h3>Resumo</h3><ul>
+<li>Em AI, o "pronto" mede-se com evals; o negócio está no circuito todas as semanas.</li>
+<li>Equipa: tech lead, engenharia de AI e dados, UX, especialista do cliente, gestão, segurança e jurídico.</li>
+<li>Ritual principal: revisão semanal de evals e análise de erros com o especialista.</li>
+<li>Rever com credibilidade é fazer as perguntas certas sobre qualidade, custo, permissões e falhas.</li>
+<li>Crescer é acumular evidência: projetos, propostas, pessoas formadas e material reutilizado.</li></ul></div>
+<div class="box deep"><h3>Para ires mais fundo</h3>
+<p><strong>Contratar para AI.</strong> Em entrevistas, dá um problema realista (um RAG com respostas erradas) e observa como o candidato diagnostica: pede dados, pensa em evals, separa pesquisa de geração? Isso prevê desempenho melhor do que perguntas sobre arquiteturas de redes neuronais.</p>
+<p><strong>Desenvolver pessoas.</strong> Junta engenheiros de software experientes com o trabalho de evals e análise de erros desde o início. É a competência mais rara e a que mais diferencia a equipa.</p>
+<p><strong>Gerir expectativas para cima.</strong> Reporta progresso com métricas (qualidade, custo, adoção) e diz cedo quando algo não está a funcionar. Em AI, transparência sobre limites constrói mais confiança do que otimismo.</p>
+<p><strong>Comunidade interna.</strong> Uma comunidade de prática de AI (sessões mensais, repositório de aceleradores, canal de dúvidas) multiplica o impacto e dá visibilidade a quem a dinamiza.</p></div>
+</div>
 <div class="box client"><h3>Explica a um cliente (e à liderança)</h3><ul>
 <li>"Consigo desenhar a solução, rever o trabalho técnico da equipa e explicar o retorno ao negócio."</li>
 <li>"Medimos a qualidade com evals desde o primeiro dia; é isso que permite passar de PoC a produção."</li></ul></div>
@@ -2158,6 +2350,8 @@ def chamar_com_trace(fn, **kwargs):
 <div class="q" id="q54a" data-a="1"><p class="qq">Qual o ritual com mais impacto na qualidade de um piloto de AI?</p><div class="opts"><button>Daily stand-up mais longo</button><button>Revisão semanal de evals e análise de erros com o especialista do cliente</button><button>Relatório mensal à liderança</button></div><p class="why">É onde se decide o que melhorar com base em dados.</p></div>
 <div class="q" id="q54b" data-a="2"><p class="qq">Como transformar trabalho de cliente em portefólio interno?</p><div class="opts"><button>Partilhar o repositório do cliente</button><button>Não é possível</button><button>Casos anonimizados com problema, arquitetura, evals, resultados e lições</button></div><p class="why">Mostra competência sem violar confidencialidade.</p></div>
 <div class="q" id="q54c" data-a="0"><p class="qq">O que mais distingue um tech lead de AI híbrido?</p><div class="opts"><button>Rever trabalho técnico com credibilidade e explicar o valor ao negócio</button><button>Escrever todo o código sozinho</button><button>Conhecer todos os frameworks</button></div><p class="why">É a combinação das duas metades.</p></div>
+<div class="q" id="q54d" data-a="1"><p class="qq">Que pergunta de revisão mostra mais profundidade técnica numa mudança de prompt?</p><div class="opts"><button>"O código está formatado?"</button><button>"Que casos do golden set pioraram e qual o custo por pedido antes e depois?"</button><button>"Que modelo é mais popular?"</button></div><p class="why">Liga a mudança a qualidade e custo medidos.</p></div>
+<div class="q" id="q54e" data-a="0"><p class="qq">Ao contratar um engenheiro de AI, qual o melhor sinal numa entrevista?</p><div class="opts"><button>Diagnostica um RAG com falhas pedindo dados, separando pesquisa de geração e propondo evals</button><button>Sabe explicar todas as arquiteturas de redes neuronais</button><button>Conhece o maior número de frameworks</button></div><p class="why">Diagnóstico com dados prevê bem o desempenho real.</p></div>
 </div>
 <div class="ex"><h3>Exercício prático</h3><p>Escreve a tua narrativa em 5 frases, identifica 2 pessoas da área de AI da tua organização com quem falar e agenda uma demo interna de 15 minutos de um dos teus projetos.</p><label class="chk"><input type="checkbox" data-key="ex-l5-4"> Feito</label></div>
 </article>
