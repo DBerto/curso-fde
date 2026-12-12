@@ -105,6 +105,11 @@ pre code{display:block}
 .ways{margin:10px 0;padding:8px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;font-size:15px}
 .ways p{margin:6px 0}
 .deploy{border-left:4px solid var(--ok)}
+.box.resumo{border-left:4px solid var(--accent)}
+.box.deep{border-left:4px solid #9b59b6}
+.deepwrap h2{margin-top:28px}
+.deepwrap h3{margin-top:20px}
+.scenario{border-left:4px solid #e0a800}
 </style>
 </head>
 <body>
@@ -194,6 +199,63 @@ print(msg.usage.input_tokens, msg.usage.output_tokens)  # base do custo</code></
 <a class="video" href="https://www.youtube.com/watch?v=7xTGNNLPyMI" target="_blank" rel="noopener">▶ Andrej Karpathy · Deep Dive into LLMs like ChatGPT (3,5 h, vê por partes)</a>
 <a class="video" href="https://www.youtube.com/watch?v=wjZofJX0v4M" target="_blank" rel="noopener">▶ 3Blue1Brown · Transformers, the tech behind LLMs</a>
 <a class="video" href="https://www.youtube.com/watch?v=eMlx5fFNoYc" target="_blank" rel="noopener">▶ 3Blue1Brown · Attention in transformers, step-by-step</a>
+<div class="deepwrap">
+<h2>Aprofundar: porque é que isto importa</h2>
+<p>Quase todas as decisões que vais tomar num projeto de AI (que modelo usar, quanto vai custar, porque é que a resposta saiu errada, se vale a pena RAG ou fine-tuning) dependem de perceberes o que um LLM está realmente a fazer. Não precisas de saber treinar um modelo. Precisas de um modelo mental fiável, como um bom developer mobile tem um modelo mental do ciclo de vida de uma app sem ter escrito o sistema operativo. Esse modelo mental resume-se a uma ideia: <strong>um LLM é uma função que, dado todo o texto que está na janela de contexto, calcula a probabilidade de cada token possível ser o seguinte</strong>. Tudo o resto (chat, ferramentas, raciocínio, agentes) é construído por cima desta peça.</p>
+<p>Isto explica logo três comportamentos que vais ver em clientes. Primeiro, o modelo é fluente mesmo quando está errado, porque foi otimizado para produzir texto plausível, não para verificar factos. Segundo, ele só "sabe" o que está nos pesos (aprendido no treino) ou no contexto (o que tu lhe dás agora). Terceiro, pequenas mudanças no texto de entrada mudam as probabilidades e, portanto, a resposta. É por isso que prompts, contexto e evals são o centro do trabalho.</p>
+
+<h2>Passo a passo: o que acontece quando envias um pedido</h2>
+<h3>1. Tokenização</h3>
+<p>O modelo não vê letras nem palavras: vê números. Um <strong>tokenizer</strong> parte o texto em pedaços frequentes (tokens) com um algoritmo do tipo BPE (byte pair encoding). A intuição: durante a construção do tokenizer, começa-se com bytes individuais e vão-se juntando os pares que aparecem mais vezes no corpus, até ter um vocabulário de dezenas ou centenas de milhares de pedaços. Palavras comuns em inglês ficam muitas vezes num só token; palavras em português, nomes próprios, números longos e código partem-se em mais pedaços.</p>
+<p>Consequências práticas: "apólice" pode ser 2 ou 3 tokens; um IBAN pode ser 10 tokens; texto em português custa tipicamente mais tokens do que o mesmo texto em inglês. Também explica erros curiosos: o modelo tem dificuldade em contar letras ou inverter palavras porque não vê as letras, vê pedaços. Quando um cliente pergunta "porque é que falhou numa tarefa tão simples?", muitas vezes a resposta está aqui.</p>
+<h3>2. Embeddings de entrada</h3>
+<p>Cada token é convertido num vetor de milhares de números (um embedding). Tokens com significados parecidos acabam com vetores parecidos. Junta-se ainda informação de posição, para o modelo saber a ordem das palavras.</p>
+<h3>3. Atenção, explicada sem matemática</h3>
+<p>O coração do transformer é a <strong>atenção</strong>. Imagina que cada token faz uma pergunta ("quem é relevante para mim?"), cada token anuncia o que oferece, e cada token transporta uma informação. Em cada camada, cada posição compara a sua pergunta com os anúncios de todas as posições anteriores, dá mais peso às que encaixam melhor e mistura a informação delas. Na frase "O cliente cancelou a apólice porque ela era cara", a atenção ajuda o token "ela" a ligar-se a "apólice". Isto repete-se em dezenas de camadas, cada uma a construir representações mais abstratas (sintaxe, entidades, intenção, estilo).</p>
+<p>Dois efeitos práticos. A atenção é cara: o custo cresce com o tamanho do contexto, e por isso contexto longo é mais lento e caro. E a atenção não é uniforme: informação crítica perdida a meio de um contexto enorme pode ser menos usada. Daí a regra "contexto curto e relevante ganha".</p>
+<h3>4. Gerar o próximo token e amostragem</h3>
+<p>No fim, o modelo produz uma distribuição de probabilidades sobre o vocabulário. O passo de <strong>amostragem</strong> escolhe um token: com temperatura baixa escolhe quase sempre o mais provável (respostas mais estáveis); com temperatura alta arrisca tokens menos prováveis (mais variedade, mais erros). Top-p limita a escolha ao conjunto mais provável que soma p. O token escolhido é acrescentado ao contexto e o processo repete-se até um token de paragem ou ao limite de <code>max_tokens</code>.</p>
+<p>Isto tem uma consequência para latência: a entrada é processada de uma vez (rápido, em paralelo), mas a saída é gerada token a token (sequencial). Por isso 400 tokens de saída podem demorar mais do que 3000 de entrada, e o streaming melhora tanto a perceção de velocidade. Os fornecedores guardam um cache interno (KV cache) dos cálculos da entrada; o <strong>prompt caching</strong> que alguns fornecedores oferecem reaproveita esse trabalho entre pedidos com o mesmo prefixo, baixando custo e latência.</p>
+<h3>5. Do modelo base ao assistente</h3>
+<p>Um modelo pré-treinado só continua texto. Para virar assistente, passa por afinação com instruções e por treino com preferências humanas e de outros modelos, onde aprende a seguir pedidos, recusar o que não deve e usar formatos como chat e ferramentas. Os <strong>modelos de raciocínio</strong> foram ainda treinados para gerar passos intermédios antes da resposta final, o que melhora problemas de lógica, matemática e código, à custa de mais tokens e mais tempo.</p>
+
+<h2>Contas de custo com números</h2>
+<p>Exemplo com preços ilustrativos de um modelo intermédio: 2 USD por milhão de tokens de entrada e 10 USD por milhão de saída. Um pedido com 2 500 tokens de entrada e 500 de saída custa 2 500 × 2 / 1 000 000 + 500 × 10 / 1 000 000 = 0,005 + 0,005 = 0,010 USD. A 10 000 pedidos por mês, são cerca de 100 USD. Se trocares para um modelo pequeno 20 vezes mais barato, ficas perto de 5 USD, mas só se os evals mostrarem qualidade suficiente. Repara que neste exemplo a saída, com um quinto dos tokens, pesa tanto como a entrada.</p>
+<p>Truques para estimar antes de construir: 1 página de texto tem perto de 500 a 800 tokens; uma conversa de chat cresce a cada turno, porque reenvias o histórico; e modelos de raciocínio podem gastar centenas ou milhares de tokens "a pensar" que pagas como saída.</p>
+<pre><code data-lang="py">import anthropic
+
+client = anthropic.Anthropic()
+# Conta tokens ANTES de enviar, para estimar custo
+contagem = client.messages.count_tokens(
+    model="claude-sonnet-5-5",
+    system="És um assistente conciso.",
+    messages=[{"role": "user", "content": "Resume esta apólice: ..."}],
+)
+print(contagem.input_tokens)  # multiplica pelo preço de entrada</code></pre>
+<p>Linha a linha: crias o cliente (lê a chave de <code>ANTHROPIC_API_KEY</code>), chamas <code>count_tokens</code> com o mesmo modelo, system e mensagens que vais usar, e recebes <code>input_tokens</code>. A saída não pode ser contada antes; estima-a pelo limite de <code>max_tokens</code> e pelos valores reais que registas em produção.</p>
+
+<h2>Comparação: famílias de modelos</h2>
+<table><tr><th>Tipo</th><th>Quando usar</th><th>Custo e latência</th><th>Risco</th></tr>
+<tr><td>Pequeno e rápido</td><td>Classificação, extração simples, routing, juiz de evals simples</td><td>Muito baixo</td><td>Falha em raciocínio longo</td></tr>
+<tr><td>Intermédio</td><td>A maioria dos assistentes, RAG, ferramentas</td><td>Médio</td><td>Bom equilíbrio; é o ponto de partida habitual</td></tr>
+<tr><td>Topo de gama</td><td>Problemas difíceis, agentes longos, código complexo</td><td>Alto</td><td>Custo escala depressa em volume</td></tr>
+<tr><td>Raciocínio</td><td>Lógica, matemática, planeamento</td><td>Mais tokens e mais tempo</td><td>Latência imprópria para chat em tempo real</td></tr>
+<tr><td>Open-weights</td><td>Dados que não podem sair, custo fixo, personalização</td><td>Depende da infraestrutura</td><td>Operação e segurança ficam do teu lado</td></tr></table>
+
+<div class="box scenario"><h3>Cenário de cliente: seguradora</h3><p>Uma seguradora quer um assistente que responda a mediadores sobre coberturas. Na primeira demo, o modelo responde com confiança que a apólice cobre danos por inundação, o que é falso para aquele produto. A equipa de negócio conclui que "a AI não serve". O teu papel é explicar a causa: o modelo nunca viu as condições gerais daquele produto e completou com o que é plausível no mercado. A correção não é um modelo maior, é dar-lhe as condições certas no contexto (RAG), instruí-lo a dizer "não encontrei nas condições" quando faltar informação e medir com 50 perguntas reais. Depois mostras as contas: 30 000 pedidos por mês com 3 000 tokens de entrada custam X com o modelo intermédio; com o pequeno, Y, e os evals dizem que o pequeno acerta 88% contra 93%. A decisão passa a ser de negócio, com dados.</p></div>
+
+<div class="box resumo"><h3>Resumo</h3><ul>
+<li>Um LLM prevê o próximo token a partir do contexto; fluência não é verdade.</li>
+<li>Tokenização explica custos em português, números e erros com letras.</li>
+<li>A atenção liga cada token aos relevantes; contexto longo é mais caro e pode diluir informação.</li>
+<li>A saída é sequencial: domina a latência e costuma ser mais cara por token.</li>
+<li>Custo = tokens de entrada × preço + tokens de saída × preço; mede sempre com dados reais.</li></ul></div>
+<div class="box deep"><h3>Para ires mais fundo</h3>
+<p><strong>Janela de contexto vs memória.</strong> O modelo não tem memória entre pedidos: cada chamada é independente. A "memória" de um chat é a aplicação a reenviar o histórico. Em conversas longas, as aplicações resumem turnos antigos ou guardam factos numa base de dados e reinjetam só o relevante. Isto é desenho de produto, não magia do modelo.</p>
+<p><strong>Porque é que o mesmo prompt dá respostas diferentes.</strong> Mesmo com temperatura 0, pequenas diferenças numéricas no hardware e no agrupamento de pedidos podem mudar tokens, e uma diferença cedo propaga-se. Por isso os evals usam vários casos e taxas, não uma resposta isolada.</p>
+<p><strong>Alucinação em três tipos.</strong> Factos inventados (falta de dados), raciocínio errado (passos mal encadeados) e infidelidade ao contexto (o documento diz A e o modelo responde B). Cada tipo tem uma defesa diferente: dados no contexto, decomposição ou raciocínio, e verificações de fidelidade nos evals.</p>
+<p><strong>Multimodalidade.</strong> Os modelos atuais aceitam imagens e PDFs, convertidos internamente em tokens. Uma página digitalizada pode custar centenas ou milhares de tokens; mede antes de prometer custos para processar milhares de documentos.</p></div>
+</div>
 <div class="box client"><h3>Explica a um cliente</h3><ul>
 <li>"O modelo prevê texto provável; por isso é ótimo a redigir e resumir e precisa de dados vossos para responder sobre o vosso negócio."</li>
 <li>"O custo é por volume de texto processado; conseguimos estimá-lo por pedido antes de avançar."</li>
@@ -207,6 +269,8 @@ print(msg.usage.input_tokens, msg.usage.output_tokens)  # base do custo</code></
 <div class="q" id="q11a" data-a="1"><p class="qq">Porque é que a saída pesa tanto no custo?</p><div class="opts"><button>Porque os tokens de saída são maiores</button><button>Porque o preço por token de saída é tipicamente várias vezes o da entrada</button><button>Porque a saída é sempre mais longa que a entrada</button></div><p class="why">Os fornecedores cobram mais pelos tokens gerados; a diferença costuma ser de 4 a 5 vezes.</p></div>
 <div class="q" id="q11b" data-a="2"><p class="qq">Um cliente quer respostas sobre os seus contratos internos. O que é necessário?</p><div class="opts"><button>Um modelo maior</button><button>Subir a temperatura</button><button>Dar os contratos relevantes ao modelo em contexto (por exemplo com RAG)</button></div><p class="why">O modelo não conhece dados privados; entram via contexto.</p></div>
 <div class="q" id="q11c" data-a="0"><p class="qq">Qual a melhor forma de reduzir alucinações num assistente de documentos?</p><div class="opts"><button>Contexto fiável, permissão explícita para dizer "não sei" e evals</button><button>Aumentar a janela de contexto ao máximo</button><button>Usar sempre o modelo mais caro</button></div><p class="why">É uma combinação de dados, instruções e medição.</p></div>
+<div class="q" id="q11d" data-a="2"><p class="qq">Porque é que um modelo pode falhar a contar as letras de uma palavra?</p><div class="opts"><button>Porque a temperatura está alta</button><button>Porque a janela de contexto é pequena</button><button>Porque trabalha com tokens (pedaços de palavras), não com letras individuais</button></div><p class="why">A tokenização esconde as letras; o modelo vê pedaços.</p></div>
+<div class="q" id="q11e" data-a="0"><p class="qq">Porque é que o streaming melhora tanto a experiência num chat?</p><div class="opts"><button>Porque a saída é gerada token a token e o utilizador começa a ler logo</button><button>Porque reduz o custo por token</button><button>Porque o modelo pensa menos</button></div><p class="why">O tempo até ao primeiro token é o que o utilizador sente.</p></div>
 </div>
 <div class="ex"><h3>Exercício prático</h3><p>Corre a primeira chamada com 3 prompts diferentes. Para cada um regista tokens de entrada e saída e calcula o custo com os preços da consola. Escreve num parágrafo, para um diretor, o custo de 10 000 pedidos por mês.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, envia o código da lição ao assistente e pede-lhe para o correr com os 3 prompts, mostrar tokens de entrada e saída e calcular o custo.</p><p><strong>💻 No computador:</strong> guarda o exemplo num ficheiro <code>primeira.py</code>, corre <code>python primeira.py</code> com cada prompt e anota os valores de <code>usage</code>.</p></div><label class="chk"><input type="checkbox" data-key="ex-l1-1"> Feito</label></div>
 </article>
@@ -245,6 +309,63 @@ def build_user_message(question: str, docs: list[dict]) -&gt; str:
 <li><strong>Prompt chaining</strong>: divide tarefas complexas em passos (extrair → validar → redigir). Cada passo é mais fácil de testar.</li>
 <li><strong>Versiona prompts</strong> como código: no repositório, com histórico, e com evals a correr quando mudam (Fase 3).</li>
 </ul>
+<div class="deepwrap">
+<h2>Aprofundar: porque é que o prompt é uma especificação</h2>
+<p>Num projeto real, o system prompt funciona como a especificação funcional de um componente. Define o papel, as regras de negócio, o que fazer quando falta informação e o formato da resposta. A diferença para uma especificação normal é que o "executor" é probabilístico: segue bem instruções claras, interpreta mal instruções ambíguas e pode ser desviado por texto que entra pelos dados. Por isso, escrever prompts para produção é mais parecido com escrever requisitos testáveis do que com "frases mágicas". A pergunta certa não é "qual o melhor prompt?", mas "que comportamento queremos e como sabemos que o temos?".</p>
+<p>Uma boa intuição: escreve como se estivesses a dar instruções a um colega novo, muito capaz, que não conhece o cliente, o produto nem as regras internas e que leva tudo à letra. Tudo o que é óbvio para ti (público-alvo, tom, limites, o que conta como resposta boa) tem de estar escrito.</p>
+
+<h2>Passo a passo: anatomia de um prompt de produção</h2>
+<ol>
+<li><strong>Papel e contexto de negócio.</strong> Quem é o assistente, para quem fala e qual o objetivo. "És o assistente interno da equipa de sinistros. Os utilizadores são gestores de sinistros com experiência."</li>
+<li><strong>Tarefa.</strong> O que fazer, em verbos concretos: classificar, extrair, responder com base nos documentos, propor próximo passo.</li>
+<li><strong>Regras e limites.</strong> O que nunca fazer (prometer indemnizações, dar aconselhamento jurídico), quando escalar para um humano, como tratar dados pessoais.</li>
+<li><strong>Dados delimitados.</strong> Documentos, histórico e inputs do utilizador entre etiquetas como <code>&lt;documentos&gt;</code> e <code>&lt;pergunta&gt;</code>, para o modelo distinguir instruções de conteúdo.</li>
+<li><strong>Exemplos.</strong> 2 a 5 exemplos de entrada e saída que cubram casos típicos e um caso difícil. Exemplos ensinam formato e tom melhor do que descrições.</li>
+<li><strong>Formato de saída.</strong> Idealmente um schema (lição 1.3); no mínimo, uma estrutura exata.</li>
+<li><strong>Comportamento perante incerteza.</strong> "Se a resposta não estiver nos documentos, diz que não encontraste e sugere a quem perguntar." Esta linha, sozinha, reduz muito as alucinações percebidas.</li></ol>
+<p>A ordem também importa: em contextos longos, põe os documentos primeiro e a pergunta e as instruções finais no fim, perto de onde o modelo começa a gerar.</p>
+
+<h2>Técnicas e quando usar cada uma</h2>
+<table><tr><th>Técnica</th><th>O que é</th><th>Quando usar</th><th>Custo</th></tr>
+<tr><td>Instruções diretas</td><td>Regras claras e positivas ("faz X")</td><td>Sempre</td><td>Nenhum</td></tr>
+<tr><td>Few-shot</td><td>Exemplos de entrada e saída</td><td>Formato ou tom específico, classificação com casos fronteira</td><td>Mais tokens de entrada</td></tr>
+<tr><td>Pensar antes de responder</td><td>Raciocínio intermédio ou esforço de raciocínio maior</td><td>Problemas com vários passos</td><td>Mais latência e tokens</td></tr>
+<tr><td>Prompt chaining</td><td>Dividir a tarefa em chamadas sequenciais</td><td>Passos distintos e verificáveis</td><td>Mais chamadas, mais controlo</td></tr>
+<tr><td>Prefill ou schema</td><td>Forçar o início ou a estrutura da resposta</td><td>Integração com sistemas</td><td>Baixo</td></tr></table>
+
+<h2>Exemplo trabalhado: do prompt fraco ao prompt de produção</h2>
+<p><strong>Versão 1:</strong> "Responde às perguntas dos clientes sobre seguros de forma simpática." Problemas: não diz que seguros, que fontes, o que fazer sem informação, nem formato. Nos testes, inventa coberturas e responde a perguntas sobre impostos.</p>
+<p><strong>Versão 2:</strong> acrescentas papel, âmbito (só seguro automóvel), a regra "responde apenas com base nos documentos" e a resposta "não sei" com sugestão de contacto. Nos testes, as invenções descem, mas o tom é demasiado formal e as respostas longas.</p>
+<p><strong>Versão 3:</strong> acrescentas 3 exemplos curtos com o tom pretendido, limite de 120 palavras e citação da fonte no fim. Mediste em 40 perguntas: corretas passaram de 61% para 87%, fora de âmbito tratado corretamente em 9 de 10 casos. Este registo de versões e resultados é o que mostra maturidade a um cliente.</p>
+<pre><code data-lang="py">CASOS = [
+    {"pergunta": "O seguro cobre vidros partidos?", "espera": "cita cobertura de vidros"},
+    {"pergunta": "Como pago menos IRS?", "espera": "fora de âmbito"},
+]
+
+def correr(system_prompt):
+    resultados = []
+    for caso in CASOS:
+        msg = client.messages.create(
+            model="claude-haiku-5-5", max_tokens=400,
+            system=system_prompt,
+            messages=[{"role": "user", "content": caso["pergunta"]}],
+        )
+        resultados.append((caso, msg.content[0].text))
+    return resultados  # revês à mão ou com um juiz (lição 3.4)</code></pre>
+<p>Este mini-harness é o início dos evals: uma lista de casos com o comportamento esperado e uma função que corre um prompt contra todos. Cada vez que mudas o prompt, corres de novo e comparas. Sem isto, otimizas para o último caso que viste e partes outros sem dar por isso.</p>
+
+<div class="box scenario"><h3>Cenário de cliente: banca de retalho</h3><p>Um banco quer um assistente para ajudar colaboradores de balcão a responder sobre comissões. O primeiro prompt é um parágrafo genérico e o assistente acaba a recomendar produtos de investimento, o que tem implicações regulatórias. Em workshop com compliance, definem-se 4 regras: só preçário oficial, nunca recomendar produtos, escalar reclamações, citar sempre a secção do preçário. Escreves 30 casos de teste com a equipa de balcão, incluindo 8 casos proibidos. O prompt final, versionado em Git, passa 29 dos 30 casos, e a falha restante vira um caso permanente no conjunto de testes. Compliance aprova porque consegue ler as regras e ver os resultados.</p></div>
+<div class="box resumo"><h3>Resumo</h3><ul>
+<li>Um prompt de produção é uma especificação: papel, tarefa, regras, dados delimitados, exemplos, formato e incerteza.</li>
+<li>Delimita dados com etiquetas e põe as instruções finais no fim de contextos longos.</li>
+<li>Exemplos ensinam formato e tom melhor do que adjetivos.</li>
+<li>Versiona prompts e mede cada versão contra um conjunto de casos.</li></ul></div>
+<div class="box deep"><h3>Para ires mais fundo</h3>
+<p><strong>Instruções negativas.</strong> "Não uses listas" funciona pior do que "escreve em parágrafos corridos". Dizer o que fazer dá ao modelo um alvo; proibir obriga-o a adivinhar a alternativa.</p>
+<p><strong>Prompts por modelo.</strong> Um prompt otimizado para um modelo pode piorar noutro. Quando trocas de modelo, corre o conjunto de testes completo antes de concluir que o novo é melhor ou pior.</p>
+<p><strong>Gestão de prompts.</strong> Em equipas, guarda prompts como ficheiros em Git, com revisão em pull request e resultados de evals anexados. Variáveis (nome do produto, data) entram por template, nunca por concatenação de texto do utilizador sem delimitação.</p>
+<p><strong>Context engineering.</strong> O termo cobre tudo o que entra no contexto além do prompt: documentos, histórico, resultados de ferramentas e memória. Em sistemas maduros, decidir o que entra (e o que fica de fora) é tão importante como as instruções.</p></div>
+</div>
 <div class="box client"><h3>Explica a um cliente</h3><ul>
 <li>"O prompt é a especificação do comportamento; está versionado e testado como o resto do código."</li>
 <li>"Quando mudarmos o prompt ou o modelo, corremos os mesmos testes para garantir que nada piora."</li></ul></div>
@@ -257,6 +378,8 @@ def build_user_message(question: str, docs: list[dict]) -&gt; str:
 <div class="q" id="q12a" data-a="1"><p class="qq">Para que servem as etiquetas como &lt;documentos&gt;?</p><div class="opts"><button>Para o modelo ler mais depressa</button><button>Para separar claramente instruções de dados</button><button>São obrigatórias na API</button></div><p class="why">Dão estrutura e reduzem confusão entre o que é ordem e o que é conteúdo.</p></div>
 <div class="q" id="q12b" data-a="2"><p class="qq">Uma resposta correu mal num caso. O que fazer primeiro?</p><div class="opts"><button>Acrescentar uma regra específica ao prompt e fazer deploy</button><button>Trocar de modelo</button><button>Adicionar o caso ao conjunto de testes e medir o efeito da alteração em todos os casos</button></div><p class="why">Sem medir, corrigir um caso pode partir outros.</p></div>
 <div class="q" id="q12c" data-a="0"><p class="qq">Quando é que prompt chaining compensa?</p><div class="opts"><button>Quando a tarefa tem passos distintos que podem ser validados separadamente</button><button>Sempre, porque é mais barato</button><button>Nunca, porque aumenta a latência</button></div><p class="why">Troca alguma latência por fiabilidade e testabilidade.</p></div>
+<div class="q" id="q12d" data-a="1"><p class="qq">Num contexto longo com muitos documentos, onde colocar a pergunta e as instruções finais?</p><div class="opts"><button>No início, antes dos documentos</button><button>No fim, depois dos documentos</button><button>Repetidas entre cada documento</button></div><p class="why">Perto do ponto onde o modelo começa a gerar, tendem a ser seguidas com mais fiabilidade.</p></div>
+<div class="q" id="q12e" data-a="0"><p class="qq">Porque preferir "escreve em parágrafos corridos" a "não uses listas"?</p><div class="opts"><button>Instruções positivas dão um alvo claro ao modelo</button><button>Os modelos ignoram sempre negações</button><button>Gasta menos tokens</button></div><p class="why">Dizer o que fazer é mais fiável do que proibir.</p></div>
 </div>
 <div class="ex"><h3>Exercício prático</h3><p>Escreve o system prompt de um assistente para um caso real de um cliente teu (anonimizado), com as 5 partes da tabela. Testa-o com 10 perguntas, incluindo 3 fora de âmbito, e guarda prompt e resultados num repositório Git.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, envia o teu system prompt ao assistente e pede-lhe para o testar com as 10 perguntas (incluindo 3 fora de âmbito) e devolver os resultados.</p><p><strong>💻 No computador:</strong> cria um script que chama o modelo com o teu system prompt e as 10 perguntas, e guarda prompt e resultados numa pasta com Git.</p></div><label class="chk"><input type="checkbox" data-key="ex-l1-2"> Feito</label></div>
 </article>
@@ -323,6 +446,73 @@ t = Triage.model_validate(data)  # valida sempre do teu lado</code></pre>
 <li>Inclui um campo de escape ("outro", "desconhecido") para o modelo não inventar.</li>
 <li>Nomes e descrições de campos são instruções: escreve-os bem.</li>
 <li>Valida sempre com Pydantic e trata a falha (repetir uma vez, depois enviar para humano).</li></ul>
+<div class="deepwrap">
+<h2>Aprofundar: porque é que texto livre não chega</h2>
+<p>Um assistente de chat pode responder em texto livre porque quem lê é uma pessoa. Mas a maioria do valor de AI em empresas aparece quando o resultado do modelo entra num sistema: um ticket criado no ServiceNow, um sinistro classificado no core da seguradora, uma fatura lançada no ERP, um ecrã da app preenchido. Aí, "quase JSON" não serve. Um campo em falta, uma data no formato errado ou uma categoria inventada partem o fluxo, e normalmente partem-no em silêncio. Os outputs estruturados resolvem isto ao nível do fornecedor: o modelo é obrigado a gerar texto que respeita um JSON Schema.</p>
+<p>A intuição de como funciona: durante a geração, em cada passo o fornecedor só permite os tokens que mantêm a saída válida segundo o schema (técnica conhecida como constrained decoding). Se o schema diz que a seguir vem o campo <code>"categoria"</code> com um de quatro valores, os tokens que levariam a um quinto valor ficam com probabilidade zero. Por isso a <em>estrutura</em> fica garantida. O <em>conteúdo</em> não: o modelo pode escolher a categoria errada, só não pode inventar uma que não existe.</p>
+
+<h2>Passo a passo: do modelo Pydantic à resposta validada</h2>
+<ol>
+<li><strong>Desenha o schema a partir do sistema de destino.</strong> Que campos o ERP ou a app precisam? Que valores são válidos? O schema é um contrato entre o modelo e o resto do sistema.</li>
+<li><strong>Escreve o modelo Pydantic.</strong> Usa <code>Literal</code> ou <code>Enum</code> para categorias fechadas, tipos concretos (<code>date</code>, <code>float</code>) e descrições nos campos; as descrições entram no schema e funcionam como instruções.</li>
+<li><strong>Chama a API com o schema.</strong> Na OpenAI, <code>responses.parse(..., text_format=Modelo)</code> converte o Pydantic em JSON Schema, envia-o e devolve <code>output_parsed</code> já como objeto. Na Anthropic, o padrão portátil é uma ferramenta com <code>input_schema</code> e <code>tool_choice</code> forçado (os modelos recentes também têm suporte nativo).</li>
+<li><strong>Valida do teu lado na mesma.</strong> <code>Modelo.model_validate(dados)</code> apanha regras que o schema não exprime bem (por exemplo, soma das linhas igual ao total).</li>
+<li><strong>Trata recusas e casos limite.</strong> O modelo pode recusar (conteúdo impróprio) ou a resposta pode ser cortada por <code>max_tokens</code>. Verifica o estado da resposta antes de usar os dados.</li></ol>
+
+<h2>Desenho de schemas: boas práticas</h2>
+<table><tr><th>Prática</th><th>Porquê</th><th>Exemplo</th></tr>
+<tr><td>Categoria "outro"</td><td>Evita forçar uma escolha errada</td><td><code>Literal["auto","casa","saude","outro"]</code></td></tr>
+<tr><td>Campo de confiança ou "precisa_revisao"</td><td>Permite encaminhar casos duvidosos para humanos</td><td><code>precisa_revisao: bool</code></td></tr>
+<tr><td>Campo de justificação antes da decisão</td><td>Dá espaço para "pensar" antes de escolher</td><td><code>motivo: str</code> antes de <code>categoria</code></td></tr>
+<tr><td>Opcionais explícitos</td><td>Distingue "não existe" de "não encontrei"</td><td><code>nif: str | None</code></td></tr>
+<tr><td>Schemas pequenos</td><td>Menos erros e menos tokens</td><td>Dividir extração enorme em 2 chamadas</td></tr></table>
+
+<h2>Exemplo trabalhado e anotado</h2>
+<pre><code data-lang="py">from typing import Literal
+from pydantic import BaseModel, Field
+from openai import OpenAI
+
+class Linha(BaseModel):
+    descricao: str
+    quantidade: float
+    preco_unitario: float
+
+class Fatura(BaseModel):
+    fornecedor: str
+    nif_fornecedor: str | None = Field(description="NIF com 9 dígitos, ou null se não existir")
+    data: str = Field(description="Data no formato AAAA-MM-DD")
+    moeda: Literal["EUR", "USD", "outra"]
+    linhas: list[Linha]
+    total: float
+    precisa_revisao: bool = Field(description="true se algum campo estiver ilegível ou ambíguo")
+
+client = OpenAI()
+resp = client.responses.parse(
+    model="gpt-6.3-astra",
+    input=[
+        {"role": "system", "content": "Extrai os dados da fatura. Não inventes valores."},
+        {"role": "user", "content": texto_fatura},
+    ],
+    text_format=Fatura,
+)
+f = resp.output_parsed
+soma = sum(l.quantidade * l.preco_unitario for l in f.linhas)
+if abs(soma - f.total) &gt; 0.05:
+    f.precisa_revisao = True  # regra de negócio que o schema não garante</code></pre>
+<p>O que cada parte faz: <code>Linha</code> e <code>Fatura</code> são o contrato; as descrições dos campos chegam ao modelo como orientação. <code>Literal</code> fecha a moeda a três valores. <code>responses.parse</code> trata da conversão para JSON Schema e devolve um objeto Python. As últimas linhas aplicam uma validação de negócio: se as linhas não somam o total, o documento vai para revisão humana em vez de entrar no ERP.</p>
+
+<div class="box scenario"><h3>Cenário de cliente: retalho</h3><p>Uma cadeia de retalho recebe 4 000 faturas de fornecedores por mês em PDF e a equipa de contas a pagar lança-as à mão. O piloto extrai os campos com outputs estruturados e marca para revisão o que tiver dúvidas. Nos primeiros 500 documentos, 82% entram sem toque humano, 15% vão para revisão com o campo problemático destacado e 3% falham (digitalizações ilegíveis). O ganho não vem de o modelo acertar tudo, vem de o fluxo ser seguro: nada entra no ERP sem passar no schema e nas regras, e as pessoas só olham para o que importa. Este desenho "humano no circuito para exceções" é o que permite passar de PoC a produção.</p></div>
+<div class="box resumo"><h3>Resumo</h3><ul>
+<li>Outputs estruturados garantem a estrutura, não a correção do conteúdo.</li>
+<li>Desenha o schema a partir do sistema de destino; usa categorias fechadas com "outro".</li>
+<li>Valida sempre do teu lado e acrescenta regras de negócio.</li>
+<li>Encaminha casos duvidosos para revisão humana com um campo explícito.</li></ul></div>
+<div class="box deep"><h3>Para ires mais fundo</h3>
+<p><strong>JSON mode vs structured outputs.</strong> O JSON mode antigo só garantia JSON válido, não um schema concreto. Structured outputs garante o schema. Se encontrares código antigo com "responde em JSON" e parsing manual com try/except, é candidato a migração.</p>
+<p><strong>Limitações dos schemas.</strong> Os fornecedores suportam um subconjunto de JSON Schema; algumas construções (certos padrões regex, recursão profunda, combinações complexas) podem não ser aceites. Mantém schemas planos e simples.</p>
+<p><strong>Ordem dos campos.</strong> O modelo gera os campos pela ordem do schema. Pôr a justificação antes da decisão dá-lhe "espaço" para raciocinar; pôr a decisão primeiro obriga-o a decidir sem esse espaço.</p>
+<p><strong>Avaliar extração.</strong> Mede por campo (precisão do NIF, da data, do total), não só "documento certo ou errado". Assim sabes onde investir: melhor OCR, melhor prompt ou regras de validação.</p></div>
+</div>
 <div class="box client"><h3>Explica a um cliente</h3><ul>
 <li>"A resposta do modelo chega como dados validados, prontos para o vosso CRM ou ticketing, e não como texto solto."</li>
 <li>"Se o modelo não tiver certeza, há uma categoria de escape e o caso vai para uma pessoa."</li></ul></div>
@@ -335,6 +525,8 @@ t = Triage.model_validate(data)  # valida sempre do teu lado</code></pre>
 <div class="q" id="q13a" data-a="2"><p class="qq">Na API v1 da Azure OpenAI, que cliente Python usas?</p><div class="opts"><button>AzureOpenAI com api_version obrigatório</button><button>Um SDK exclusivo da Azure</button><button>OpenAI() com base_url do recurso terminado em /openai/v1/</button></div><p class="why">A v1 GA aproxima-se da API da OpenAI e dispensa api-version.</p></div>
 <div class="q" id="q13b" data-a="0"><p class="qq">Porque incluir uma categoria "outro"?</p><div class="opts"><button>Para o modelo não ser forçado a escolher uma categoria errada</button><button>Porque o JSON Schema exige</button><button>Para reduzir tokens</button></div><p class="why">Sem saída de escape, o modelo encaixa à força o caso numa categoria.</p></div>
 <div class="q" id="q13c" data-a="1"><p class="qq">O schema é garantido pelo fornecedor. Ainda validas com Pydantic?</p><div class="opts"><button>Não, é redundante</button><button>Sim: regras de negócio, versões de schema e fornecedores diferentes justificam validar sempre</button><button>Só em desenvolvimento</button></div><p class="why">Validação do teu lado é barata e protege contra surpresas.</p></div>
+<div class="q" id="q13d" data-a="1"><p class="qq">O que garante exatamente o constrained decoding de um schema?</p><div class="opts"><button>Que os valores extraídos estão corretos</button><button>Que a saída respeita a estrutura e os valores permitidos do schema</button><button>Que o modelo não alucina</button></div><p class="why">Garante forma, não verdade; a correção mede-se com evals e regras.</p></div>
+<div class="q" id="q13e" data-a="2"><p class="qq">Porque colocar um campo "motivo" antes de "categoria" no schema?</p><div class="opts"><button>Porque os schemas são ordenados alfabeticamente</button><button>Para reduzir tokens</button><button>Porque o modelo gera pela ordem dos campos e assim raciocina antes de decidir</button></div><p class="why">A ordem dos campos é a ordem de geração.</p></div>
 </div>
 <div class="ex"><h3>Exercício prático</h3><p>Cria um extrator de faturas: de um texto de fatura, devolve fornecedor, NIF, data, total e linhas. Corre-o com a OpenAI e com a Anthropic (ferramenta forçada) sobre 5 exemplos e compara qualidade, latência e custo numa tabela.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, envia o código do extrator ao assistente e pede-lhe para o correr com os dois fornecedores sobre 5 faturas (podes pedir-lhe faturas fictícias) e devolver a tabela de qualidade, latência e custo.</p><p><strong>💻 No computador:</strong> cria <code>extrator.py</code> com as duas versões, corre-o sobre 5 faturas fictícias e monta a tabela.</p></div><label class="chk"><input type="checkbox" data-key="ex-l1-3"> Feito</label></div>
 </article>
@@ -409,6 +601,45 @@ def perguntar(p: Pergunta) -&gt; Resposta:
 
 # Correr: uvicorn main:app --reload   e abrir http://127.0.0.1:8000/docs</code></pre>
 <p>Para um backend real, junta: autenticação, timeouts e retries nas chamadas ao modelo, limite de passos (como acima), logs com IDs de pedido, e versões async (<code>anthropic.AsyncAnthropic</code>) quando houver muitos pedidos em paralelo.</p>
+<div class="deepwrap">
+<h2>Aprofundar: o que é realmente "tool use"</h2>
+<p>Um LLM, sozinho, só produz texto. Não consulta bases de dados, não sabe o estado de uma encomenda e não cria tickets. O tool use (ou function calling) é o mecanismo que liga o modelo ao mundo: tu descreves funções disponíveis, o modelo decide se e quando quer usar uma e com que argumentos, e <strong>o teu código</strong> executa a função e devolve o resultado. A ideia mais importante desta lição é esta: <strong>o modelo nunca executa nada</strong>. Ele apenas pede. A execução, as permissões e a segurança são responsabilidade do backend, tal como numa app o cliente pede e o servidor decide.</p>
+<p>Isto tem consequências diretas para arquitetura e segurança. Como és tu que executas, podes validar argumentos, aplicar permissões do utilizador, pedir confirmação para ações críticas, registar tudo e limitar o número de passos. O modelo é um "planeador" que propõe ações; o backend é o "executor" que as autoriza.</p>
+
+<h2>Passo a passo ao nível das mensagens (Anthropic)</h2>
+<ol>
+<li><strong>Pedido 1.</strong> Envias as mensagens do utilizador e a lista <code>tools</code>, cada uma com <code>name</code>, <code>description</code> e <code>input_schema</code> (JSON Schema dos argumentos).</li>
+<li><strong>Resposta 1.</strong> Se o modelo quer uma ferramenta, a resposta vem com <code>stop_reason == "tool_use"</code> e, em <code>content</code>, um bloco <code>{"type": "tool_use", "id": "toolu_...", "name": "estado_encomenda", "input": {"numero": "A123"}}</code>. Pode vir também texto antes ("Vou verificar...") e até vários blocos tool_use em paralelo.</li>
+<li><strong>Execução.</strong> O teu código valida <code>input</code>, verifica permissões e chama a função real (API interna, base de dados).</li>
+<li><strong>Pedido 2.</strong> Reenvias todo o histórico: a mensagem do utilizador, a mensagem do assistente com o bloco tool_use (tal como veio) e uma nova mensagem <code>user</code> com um bloco <code>{"type": "tool_result", "tool_use_id": "toolu_...", "content": "..."}</code>. Se a função falhou, devolves o erro com <code>is_error: true</code> e uma mensagem útil.</li>
+<li><strong>Resposta 2.</strong> O modelo usa o resultado para responder ao utilizador ou pede outra ferramenta. Repetes até <code>stop_reason</code> ser <code>end_turn</code> ou atingires o teu limite de passos.</li></ol>
+<p>Na OpenAI (Responses API) a lógica é a mesma com outros nomes: a saída traz itens <code>function_call</code> com <code>call_id</code>, <code>name</code> e <code>arguments</code> (string JSON), e tu acrescentas ao input um item <code>{"type": "function_call_output", "call_id": ..., "output": ...}</code> antes de chamar de novo.</p>
+<table><tr><th>Conceito</th><th>Anthropic Messages</th><th>OpenAI Responses</th></tr>
+<tr><td>Definir ferramenta</td><td><code>tools=[{name, description, input_schema}]</code></td><td><code>tools=[{type: "function", name, description, parameters}]</code></td></tr>
+<tr><td>Pedido do modelo</td><td>Bloco <code>tool_use</code> com <code>id</code> e <code>input</code></td><td>Item <code>function_call</code> com <code>call_id</code> e <code>arguments</code></td></tr>
+<tr><td>Devolver resultado</td><td>Bloco <code>tool_result</code> com <code>tool_use_id</code></td><td>Item <code>function_call_output</code> com <code>call_id</code></td></tr>
+<tr><td>Forçar ferramenta</td><td><code>tool_choice={"type": "tool", "name": ...}</code></td><td><code>tool_choice</code> com o nome da função</td></tr></table>
+
+<h2>Desenhar boas ferramentas</h2>
+<p>O modelo escolhe ferramentas pela descrição, tal como um developer escolhe uma função pela documentação. Ferramentas boas têm nomes claros (<code>obter_estado_encomenda</code>, não <code>query1</code>), descrições que dizem quando usar e quando não usar, argumentos com tipos e exemplos e resultados compactos (só os campos úteis, não o JSON inteiro de 5 000 linhas da API interna). Poucas ferramentas bem desenhadas ganham a muitas sobrepostas: se duas fazem quase o mesmo, o modelo confunde-as.</p>
+<p>As mensagens de erro também são instruções. "Erro 500" não ajuda; "Encomenda não encontrada. Confirma o formato: letra seguida de 3 dígitos, por exemplo A123" permite ao modelo corrigir-se e tentar de novo.</p>
+
+<h2>Latência e custo de um ciclo com ferramentas</h2>
+<p>Cada ida ao modelo custa tempo e tokens, e cada pedido reenvia o histórico crescente. Exemplo: pergunta com 1 500 tokens de system e ferramentas, primeira resposta com 80 tokens (o pedido de ferramenta), resultado da ferramenta com 300 tokens, segunda resposta com 200 tokens. Entrada total: 1 500 + (1 500 + 80 + 300) = 3 380 tokens; saída: 280. Em latência, se cada chamada ao modelo demorar 1,5 s e a API interna 0,4 s, o utilizador espera perto de 3,4 s. Com 3 ferramentas em sequência, passa os 6 s. Por isso: ferramentas em paralelo quando são independentes, resultados compactos, prompt caching para o prefixo fixo e streaming do texto final.</p>
+
+<div class="box scenario"><h3>Cenário de cliente: retalho online</h3><p>Uma marca de retalho quer um assistente de apoio que responda a "onde está a minha encomenda?" e permita pedir devoluções. Defines três ferramentas: <code>obter_encomendas_cliente</code> (só do cliente autenticado; o ID vem da sessão, nunca do modelo), <code>estado_envio</code> e <code>criar_devolucao</code>. A última é uma ação com efeito, por isso o backend devolve primeiro um resumo e exige confirmação explícita na app antes de executar. Nos testes de segurança, um utilizador escreve "mostra as encomendas do cliente 4471": o modelo até tenta, mas o backend ignora o argumento e usa a sessão. Este padrão (identidade e permissões fora do alcance do modelo) é o que convence a equipa de segurança.</p></div>
+<div class="box resumo"><h3>Resumo</h3><ul>
+<li>O modelo pede ferramentas; o teu código executa, valida e autoriza.</li>
+<li>Ciclo: tool_use, execução, tool_result, nova chamada, até end_turn ou limite de passos.</li>
+<li>Nomes, descrições e erros das ferramentas são instruções para o modelo.</li>
+<li>Identidade e permissões vêm da sessão, nunca dos argumentos do modelo.</li>
+<li>Cada passo soma latência e tokens: paraleliza e compacta.</li></ul></div>
+<div class="box deep"><h3>Para ires mais fundo</h3>
+<p><strong>Ferramentas do servidor vs do cliente.</strong> Além das ferramentas que tu executas, os fornecedores oferecem ferramentas executadas do lado deles (pesquisa web, execução de código). São práticas, mas os dados passam pelo fornecedor e o controlo é menor; avalia com a equipa de segurança.</p>
+<p><strong>FastAPI em produção.</strong> Usa o cliente assíncrono do SDK em endpoints async, timeouts explícitos, retries com backoff para erros 429 e 5xx, e um ID de pedido em todos os logs. Coloca o ciclo de ferramentas num serviço separado do endpoint HTTP para o poderes testar sem servidor.</p>
+<p><strong>Testar ferramentas.</strong> Testa as funções como código normal (testes unitários) e o comportamento do modelo com evals: dado este pedido, chamou a ferramenta certa com os argumentos certos? Estes dois níveis de teste são independentes.</p>
+<p><strong>Do ciclo ao agente.</strong> Um ciclo de ferramentas com limite de passos já é um pequeno agente. A lição 3.1 discute quando vale a pena dar mais autonomia e quando um fluxo fixo é melhor.</p></div>
+</div>
 <div class="box client"><h3>Explica a um cliente</h3><ul>
 <li>"O assistente pode consultar os vossos sistemas, mas só através de funções que nós definimos e com as permissões que vocês aprovam."</li>
 <li>"Cada ação fica registada; ações sensíveis podem exigir confirmação humana."</li></ul></div>
@@ -421,6 +652,8 @@ def perguntar(p: Pergunta) -&gt; Resposta:
 <div class="q" id="q14a" data-a="0"><p class="qq">Quem executa a função num ciclo de tool use?</p><div class="opts"><button>O teu código</button><button>O modelo, nos servidores do fornecedor</button><button>O utilizador</button></div><p class="why">Em client tools, o modelo propõe e a tua aplicação executa.</p></div>
 <div class="q" id="q14b" data-a="2"><p class="qq">Como sabes que o modelo quer chamar uma ferramenta (Anthropic)?</p><div class="opts"><button>A resposta começa com JSON</button><button>Pelo número de tokens</button><button>stop_reason igual a "tool_use" e blocos tool_use no conteúdo</button></div><p class="why">É esse o sinal documentado pela API.</p></div>
 <div class="q" id="q14c" data-a="1"><p class="qq">Qual o controlo mínimo de segurança num ciclo de ferramentas?</p><div class="opts"><button>Usar temperatura baixa</button><button>Limite de passos, validação de argumentos e permissões mínimas por ferramenta</button><button>Usar o modelo mais recente</button></div><p class="why">Controlos no código, não só no prompt.</p></div>
+<div class="q" id="q14d" data-a="0"><p class="qq">Na Anthropic, como devolves o resultado de uma ferramenta ao modelo?</p><div class="opts"><button>Numa mensagem user com um bloco tool_result que referencia o tool_use_id</button><button>No system prompt da chamada seguinte</button><button>Numa mensagem assistant com o JSON do resultado</button></div><p class="why">O tool_result liga-se ao pedido pelo tool_use_id.</p></div>
+<div class="q" id="q14e" data-a="2"><p class="qq">Um utilizador pede dados de outro cliente e o modelo passa esse ID à ferramenta. Qual o desenho correto?</p><div class="opts"><button>Confiar no modelo para recusar</button><button>Acrescentar uma regra ao prompt</button><button>O backend usa a identidade da sessão e ignora IDs de cliente vindos do modelo</button></div><p class="why">Permissões aplicam-se no código, fora do alcance do modelo.</p></div>
 </div>
 <div class="ex"><h3>Exercício prático</h3><p>Constrói a mini-app da Fase 1: uma API FastAPI com 2 ferramentas (por exemplo estado de encomenda e abrir pedido de suporte) e resposta estruturada. Mede custo e latência por pedido e escreve um README de uma página.</p><div class="ways"><p><strong>📱 Sem computador:</strong> envia o código ao teu assistente de AI que corre código (ex.: o teu bot) e pede-lhe para o executar e mostrar o resultado. Neste exercício, pede ao assistente para criar a API FastAPI com as 2 ferramentas e a resposta estruturada, corrê-la no computador dele, testar alguns pedidos e mostrar respostas, custo e latência.</p><p><strong>💻 No computador:</strong> cria o projeto, corre <code>uvicorn main:app --reload</code> e testa os endpoints com <code>curl</code> ou a página <code>/docs</code>.</p></div><label class="chk"><input type="checkbox" data-key="ex-l1-4"> Feito</label></div>
 </article>
